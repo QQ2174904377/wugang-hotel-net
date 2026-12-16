@@ -15,12 +15,14 @@ const tasks = JSON.parse(readText(root, "tools/tasks.json")).tasks.filter((t) =>
 const evDir = path.join(root, "docs", "evidence");
 fs.mkdirSync(evDir, { recursive: true });
 
-function artifactMtime() {
-  let m = 0;
+function artifactDigest() {
+  /* 产物的「内容摘要」。刻意不用 mtime：换机器 / CI 全新 checkout 时 mtime 会全变，
+     同一份证据会被误判成「原地打转」。 */
+  let h = "";
   for (const f of ["index.html", "selftest.html"]) {
-    try { m = Math.max(m, fs.statSync(path.join(root, f)).mtimeMs); } catch (e) {}
+    try { h += sha256(fs.readFileSync(path.join(root, f))); } catch (e) { h += "missing"; }
   }
-  return m;
+  return sha256(h);
 }
 
 function run(t) {
@@ -55,7 +57,7 @@ for (const r of results) {
     error: r.data ? null : (r.err || "子程序没有输出可解析的 JSON"),
   };
   fs.writeFileSync(path.join(evDir, r.t.id + ".json"), JSON.stringify(ev, null, 1) + "\n");
-  histLines.push(JSON.stringify({ id: r.t.id, digest, ok: fail === 0 && r.code === 0, ts: r.endedAt, artifactMtime: artifactMtime() }));
+  histLines.push(JSON.stringify({ id: r.t.id, digest, ok: fail === 0 && r.code === 0, ts: r.endedAt, artifact: artifactDigest() }));
   summary.push(ev);
 }
 fs.appendFileSync(path.join(evDir, "history.jsonl"), histLines.join("\n") + "\n");
