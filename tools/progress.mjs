@@ -7,7 +7,7 @@
      3 红着             —— 证据里有 FAIL
      4 证据过期         —— 证据早于产物（index.html / selftest.html）的修改时间
      5 超时未复跑       —— 距上次证据超过 staleAfterH 小时
-     6 原地打转         —— 连续 ≥3 次证据摘要完全相同，且期间产物变过（改是改了、验的还是老结果）
+     6 原地打转         —— 连续 ≥3 次证据摘要完全相同，且期间产物内容变过（改是改了、验的还是老结果）
    用法：node tools/progress.mjs [--check] [--json] */
 import fs from "node:fs";
 import path from "node:path";
@@ -49,7 +49,7 @@ for (const t of tasks) {
     if (mine.length >= 3) {
       const tail = mine.slice(-3);
       const sameDigest = tail[0].digest === tail[1].digest && tail[1].digest === tail[2].digest;
-      const artifactMoved = new Set(tail.map((h) => h.artifactMtime || 0)).size > 1;
+      const artifactMoved = new Set(tail.map((h) => h.artifact ? h.artifact : "mtime:" + (h.artifactMtime || 0))).size > 1;
       if (sameDigest && artifactMoved) problems.push("原地打转：产物改过，连续 3 次证据摘要却一模一样");
     }
   }
