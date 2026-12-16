@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>页面走错啦 · 雾港旅馆</title>
+<meta http-equiv="refresh" content="3;url=/wugang-hotel-net/">
+<style>
+  html,body{margin:0;padding:0;height:100%;background:#0b1015;color:#e8e2d4;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+  .wrap{min-height:100%;display:-webkit-box;display:-webkit-flex;display:flex;
+    -webkit-box-align:center;-webkit-align-items:center;align-items:center;
+    -webkit-box-pack:center;-webkit-justify-content:center;justify-content:center;padding:24px;
+    box-sizing:border-box;text-align:center}
+  .box{max-width:520px;width:100%}
+  h1{font-size:22px;font-weight:600;margin:0 0 12px;letter-spacing:.04em}
+  p{font-size:14px;line-height:1.9;color:#9aa7b2;margin:0 0 20px}
+  a.btn{display:inline-block;padding:12px 26px;border-radius:6px;
+    background:#c8a35a;color:#12161b;text-decoration:none;font-size:15px;font-weight:600}
+  a.btn:active{opacity:.8}
+  .tip{margin-top:22px;font-size:12px;color:#5d6b76;line-height:1.8}
+  code{color:#9aa7b2;word-break:break-all}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="box">
+    <h1>这条走廊通向雾气，没有房间</h1>
+    <p>你打开的地址不在雾港旅馆里。3 秒后自动返回大厅，也可以直接点下面的按钮。</p>
+    <a class="btn" id="go" href="/wugang-hotel-net/">进入雾港旅馆</a>
+    <div class="tip">正确地址：<code>https://qq2174904377.github.io/wugang-hotel-net/</code></div>
+  </div>
+</div>
+<script>
+  setTimeout(function () {
+    try { location.replace("/wugang-hotel-net/"); } catch (e) { location.href = "/wugang-hotel-net/"; }
+  }, 3000);
+</script>
+</body>
+</html>
