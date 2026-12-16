@@ -1,0 +1,9 @@
+{
+  "note": "子程序任务账本。每项任务必须由 tools/run-all.mjs 留下 docs/evidence/<id>.json 证据；没有证据、空跑、红着、或产物改过却没重跑，progress.mjs 一律判 STALL。",
+  "tasks": [
+    { "id": "verify", "title": "静态自检 verify", "cmd": "node tools/verify.mjs --json", "staleAfterH": 24 },
+    { "id": "spec-audit", "title": "策划书对账 spec-audit", "cmd": "node tools/spec-audit.mjs --json", "staleAfterH": 24 },
+    { "id": "signal", "title": "公网信令往返 signal", "cmd": "node tools/signal.mjs --json", "staleAfterH": 24, "net": true },
+    { "id": "mutation", "title": "变异测试 mutation", "cmd": "node tools/mutation.mjs --json", "staleAfterH": 24 }
+  ]
+}
