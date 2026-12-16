@@ -2,12 +2,12 @@
  "id": "signal",
  "title": "公网信令往返 signal",
  "cmd": "node tools/signal.mjs --json",
- "startedAt": 1797409129351,
- "endedAt": 1797409133714,
+ "startedAt": 1797411495052,
+ "endedAt": 1797411497390,
  "exitCode": 0,
  "pass": 7,
  "fail": 0,
- "digest": "1815d925b8db1b52b5f610acc23e6a6607cb7cccb96ca414122d75c6acfe4814",
+ "digest": "443991c8efd32f98dd9be6699daacf6511b05de4e9a2ac2cb96f9d2512b31e22",
  "rows": [
   {
    "name": "出货脚本含信令前缀 wghotel2",
@@ -20,14 +20,14 @@
    "extra": ""
   },
   {
-   "name": "向公开中继投递握手报文（POST https://ntfy.sh/wghotel2416196）",
+   "name": "向公开中继投递握手报文（POST https://ntfy.sh/wghotel2695501）",
    "ok": true,
    "extra": ""
   },
   {
    "name": "中继把同一条报文原样送回（topic 隔离、无串房）",
    "ok": true,
-   "extra": "rtt 4033ms"
+   "extra": "rtt 2031ms"
   },
   {
    "name": "回读报文类型不变",
@@ -37,7 +37,7 @@
   {
    "name": "回读报文 gid 不变",
    "ok": true,
-   "extra": "got=probeah0maj want=probeah0maj"
+   "extra": "got=probe0490a3 want=probe0490a3"
   },
   {
    "name": "陌生 topic 里取不到别人的报文（房间号即隔离键）",
