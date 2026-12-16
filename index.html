@@ -1,0 +1,4700 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="version" content="3.5.0">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#0d1417">
+<link rel="icon" href="data:,">
+<meta name="description" content="雾港旅馆 —— 8 人 92 分钟近海旅馆推理局，单页可玩。">
+<title>雾港旅馆</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#0b1113;color:#d9e4e6;
+font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;
+font-size:15px;line-height:1.65;overflow-x:clip}
+body{min-height:100vh}
+#app{max-width:520px;margin:0 auto;padding:12px 12px 158px;min-height:100vh}
+.card{background:#121b1e;border:1px solid #223238;border-radius:10px;padding:14px;margin:0 0 10px}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.hd h1{font-size:17px;margin:0;font-weight:600;letter-spacing:.06em}
+.sub{color:#7f959b;font-size:12.5px;line-height:1.6}
+.dim{color:#84999f}
+.hint{color:#97b1b6;font-size:12.5px}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.btn{display:inline-block;border:1px solid #2c4a52;background:#16262b;color:#cfe3e6;
+border-radius:8px;padding:11px 15px;font-size:14.5px;margin:4px 6px 4px 0;cursor:pointer;
+font-family:inherit;line-height:1.4;min-height:44px}
+.btn:active{background:#1e343a}
+.btn.pri{background:#1d5c66;border-color:#2a7f8c;color:#eaf7f8;font-weight:600}
+.btn.gh{background:transparent}
+.btn[disabled],.btn.dis{opacity:.38}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.area{background:#131d20;border:1px solid #223238;border-radius:9px;padding:10px 12px;margin-bottom:8px}
+.area.lock{opacity:.55;border-style:dashed}
+.area.on{border-color:#3c8b96;background:#152529}
+.an{font-weight:600;font-size:14.5px}
+.node{background:#101a1c;border:1px solid #1e2d33;border-radius:8px;padding:10px 12px;margin-bottom:7px}
+.node .t{font-weight:600;font-size:14px;color:#c8dde0}
+.node .x{font-size:13px;color:#9db3b8;margin-top:4px;white-space:pre-wrap}
+.node.done{opacity:.5}
+.node .tag{font-size:11px;color:#6f878d;border:1px solid #2a3b41;border-radius:4px;padding:0 5px;margin-left:6px}
+.bar{height:5px;background:#1b2a2f;border-radius:3px;overflow:hidden;margin:6px 0}
+.bar>i{display:block;height:100%;background:#3c8b96;transition:width .3s}
+.ap{font-size:12.5px;color:#8fb6ba}
+.seat{display:inline-flex;align-items:center;gap:5px;background:#152225;border:1px solid #24363c;
+border-radius:20px;padding:3px 9px;font-size:12px;margin:0 5px 5px 0}
+.seat.me{border-color:#3c8b96;background:#163035}
+.badge{font-size:10px;background:#2a4a52;color:#9fd0d6;border-radius:3px;padding:0 4px;letter-spacing:.05em}
+.badge.ai{background:#4a3a2a;color:#d6bb9f}
+.log{font-size:12.5px;color:#8ba4a9;background:#0e171a;border-radius:7px;padding:8px 10px;
+max-height:170px;overflow-y:auto}
+.log p{margin:0 0 4px}
+.quote{border-left:2px solid #35636b;padding-left:9px;color:#a9c4c8;font-style:italic;margin:6px 0}
+.mask{position:fixed;inset:0;background:rgba(4,8,9,.86);display:flex;align-items:center;
+justify-content:center;padding:18px;z-index:50}
+.mask .box{background:#121b1e;border:1px solid #2b4148;border-radius:12px;padding:16px;
+max-width:440px;width:100%;max-height:84vh;overflow-y:auto}
+.warnc{border-color:#7a4a3a;background:#1e1614}
+.bad{color:#e2a08c}
+.foot{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:496px;z-index:15;background:#0b1113;border-top:1px solid #1e2d33;
+border-radius:10px 10px 0 0;box-shadow:0 -8px 16px rgba(0,0,0,.45);margin:0;
+padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+/* 吸顶状态栏：行动点是决策依据，滚多远都得看得见 */
+.sticky{position:sticky;top:0;z-index:12;background:#0b1113;
+border-bottom:1px solid #1e2d33;margin:0 -12px 10px;padding:8px 12px 6px;
+border-radius:0 0 10px 10px;box-shadow:0 6px 12px rgba(0,0,0,.35)}
+.sticky .bar{margin-top:4px}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:#0e1618;border-top:1px solid #1e2d33;
+display:flex;max-width:520px;margin:0 auto;z-index:20}
+.tabs a{flex:1;text-align:center;padding:10px 2px 12px;font-size:11.5px;color:#6d858b;text-decoration:none}
+.tabs a.on{color:#6fc0cb}
+.tabs a b{display:block;font-size:16px;font-weight:400;line-height:1.2}
+.hero{text-align:center;padding:34px 12px 20px}
+.hero h1{font-size:30px;letter-spacing:.42em;margin:0 0 6px;color:#cfe6e9;font-weight:500;
+padding-left:.42em}
+.hero .en{font-size:11px;letter-spacing:.34em;color:#5f7b81;margin-bottom:22px}
+.hero p{font-size:13.5px;color:#8ea6ab;margin:0 0 4px}
+.clock{font-size:26px;letter-spacing:.14em;color:#b9d4d8;font-weight:300}
+.sel{width:100%;background:#101a1c;color:#cfe3e6;border:1px solid #2a4149;border-radius:8px;
+padding:9px 10px;font-size:14px;font-family:inherit;margin:5px 0 12px;appearance:none}
+.fl{font-size:12.5px;color:#8ba4a9;margin-top:8px}
+#err{position:fixed;left:0;right:0;top:0;background:#3a1a12;color:#f0c8b8;padding:9px 12px;
+font-size:12.5px;z-index:99;display:none;border-bottom:1px solid #6a2e1e}
+noscript p{color:#e0b0a0}
+.end-big{font-size:34px;letter-spacing:.3em;text-align:center;color:#cfe6e9;margin:12px 0 4px;padding-left:.3em}
+.kv{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px dotted #23343a}
+.kv:last-child{border-bottom:0}
+.ok{color:#7fc6a0}.no{color:#c98d7c}
+@media (min-width:560px){#app{padding-top:20px}}
+.netcode{width:100%;background:#0b1113;color:#9fd0d6;border:1px solid #3c8b96;border-radius:8px;
+padding:9px 10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.45;
+resize:vertical;word-break:break-all}
+.netcode:focus{outline:0;border-color:#5fb3c4}
+</style>
+</head>
+<body>
+<div id="err"></div>
+<div id="app"><div class="card"><b>雾港旅馆</b><p class="sub mono">正在加载…</p></div></div>
+<noscript><div class="card warnc" style="margin:16px"><b>需要开启 JavaScript</b><p class="sub">本作是纯前端单页游戏，请允许本页运行脚本。</p></div></noscript>
+<script>
+var CSS = [
+"*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}",
+"html,body{margin:0;padding:0;background:#0b1113;color:#d9e4e6;",
+"font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;",
+"font-size:15px;line-height:1.65;overflow-x:clip}",
+"body{min-height:100vh}",
+"#app{max-width:520px;margin:0 auto;padding:12px 12px 158px;min-height:100vh}",
+".card{background:#121b1e;border:1px solid #223238;border-radius:10px;padding:14px;margin:0 0 10px}",
+".hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}",
+".hd h1{font-size:17px;margin:0;font-weight:600;letter-spacing:.06em}",
+".sub{color:#7f959b;font-size:12.5px;line-height:1.6}",
+".dim{color:#84999f}",
+".hint{color:#97b1b6;font-size:12.5px}",
+".mono{font-family:ui-monospace,Menlo,Consolas,monospace}",
+".btn{display:inline-block;border:1px solid #2c4a52;background:#16262b;color:#cfe3e6;",
+"border-radius:8px;padding:11px 15px;font-size:14.5px;margin:4px 6px 4px 0;cursor:pointer;min-height:44px;",
+"font-family:inherit;line-height:1.4}",
+".btn:active{background:#1e343a}",
+".btn.pri{background:#1d5c66;border-color:#2a7f8c;color:#eaf7f8;font-weight:600}",
+".btn.gh{background:transparent}",
+".btn[disabled],.btn.dis{opacity:.38}",
+".row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}",
+".area{background:#131d20;border:1px solid #223238;border-radius:9px;padding:10px 12px;margin-bottom:8px}",
+".area.lock{opacity:.55;border-style:dashed}",
+".area.on{border-color:#3c8b96;background:#152529}",
+".an{font-weight:600;font-size:14.5px}",
+".node{background:#101a1c;border:1px solid #1e2d33;border-radius:8px;padding:10px 12px;margin-bottom:7px}",
+".node .t{font-weight:600;font-size:14px;color:#c8dde0}",
+".node .x{font-size:13px;color:#9db3b8;margin-top:4px;white-space:pre-wrap}",
+".node.done{opacity:.5}",
+".node .tag{font-size:11px;color:#6f878d;border:1px solid #2a3b41;border-radius:4px;padding:0 5px;margin-left:6px}",
+".bar{height:5px;background:#1b2a2f;border-radius:3px;overflow:hidden;margin:6px 0}",
+".bar>i{display:block;height:100%;background:#3c8b96;transition:width .3s}",
+".ap{font-size:12.5px;color:#8fb6ba}",
+".seat{display:inline-flex;align-items:center;gap:5px;background:#152225;border:1px solid #24363c;",
+"border-radius:20px;padding:3px 9px;font-size:12px;margin:0 5px 5px 0}",
+".seat.me{border-color:#3c8b96;background:#163035}",
+".badge{font-size:10px;background:#2a4a52;color:#9fd0d6;border-radius:3px;padding:0 4px;letter-spacing:.05em}",
+".badge.ai{background:#4a3a2a;color:#d6bb9f}",
+".log{font-size:12.5px;color:#8ba4a9;background:#0e171a;border-radius:7px;padding:8px 10px;",
+"max-height:170px;overflow-y:auto}",
+".log p{margin:0 0 4px}",
+".quote{border-left:2px solid #35636b;padding-left:9px;color:#a9c4c8;font-style:italic;margin:6px 0}",
+".mask{position:fixed;inset:0;background:rgba(4,8,9,.86);display:flex;align-items:center;",
+"justify-content:center;padding:18px;z-index:50}",
+".mask .box{background:#121b1e;border:1px solid #2b4148;border-radius:12px;padding:16px;",
+"max-width:440px;width:100%;max-height:84vh;overflow-y:auto}",
+".warnc{border-color:#7a4a3a;background:#1e1614}",
+".bad{color:#e2a08c}",
+".foot{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:496px;",
+"z-index:15;background:#0b1113;border-top:1px solid #1e2d33;border-radius:10px 10px 0 0;",
+"box-shadow:0 -8px 16px rgba(0,0,0,.45);margin:0;",
+"padding-bottom:calc(8px + env(safe-area-inset-bottom))}",
+".sticky{position:sticky;top:0;z-index:12;background:#0b1113;",
+"border-bottom:1px solid #1e2d33;margin:0 -12px 10px;padding:8px 12px 6px;",
+"border-radius:0 0 10px 10px;box-shadow:0 6px 12px rgba(0,0,0,.35)}",
+".sticky .bar{margin-top:4px}",
+".tabs{position:fixed;left:0;right:0;bottom:0;background:#0e1618;border-top:1px solid #1e2d33;",
+"display:flex;max-width:520px;margin:0 auto;z-index:20}",
+".tabs a{flex:1;text-align:center;padding:10px 2px 12px;font-size:11.5px;color:#6d858b;text-decoration:none}",
+".tabs a.on{color:#6fc0cb}",
+".tabs a b{display:block;font-size:16px;font-weight:400;line-height:1.2}",
+".hero{text-align:center;padding:34px 12px 20px}",
+".hero h1{font-size:30px;letter-spacing:.42em;margin:0 0 6px;color:#cfe6e9;font-weight:500;",
+"padding-left:.42em}",
+".hero .en{font-size:11px;letter-spacing:.34em;color:#5f7b81;margin-bottom:22px}",
+".hero p{font-size:13.5px;color:#8ea6ab;margin:0 0 4px}",
+".clock{font-size:26px;letter-spacing:.14em;color:#b9d4d8;font-weight:300}",
+".sel{width:100%;background:#101a1c;color:#cfe3e6;border:1px solid #2a4149;border-radius:8px;",
+"padding:9px 10px;font-size:14px;font-family:inherit;margin:5px 0 12px;appearance:none}",
+".fl{font-size:12.5px;color:#8ba4a9;margin-top:8px}",
+"#err{position:fixed;left:0;right:0;top:0;background:#3a1a12;color:#f0c8b8;padding:9px 12px;",
+"font-size:12.5px;z-index:99;display:none;border-bottom:1px solid #6a2e1e}",
+"noscript p{color:#e0b0a0}",
+".end-big{font-size:34px;letter-spacing:.3em;text-align:center;color:#cfe6e9;margin:12px 0 4px;padding-left:.3em}",
+".kv{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px dotted #23343a}",
+".kv:last-child{border-bottom:0}",
+".ok{color:#7fc6a0}.no{color:#c98d7c}",
+"@media (min-width:560px){#app{padding-top:20px}}",
+".netcode{width:100%;background:#0b1113;color:#9fd0d6;border:1px solid #3c8b96;border-radius:8px;",
+"padding:9px 10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.45;",
+"resize:vertical;word-break:break-all}",
+".netcode:focus{outline:0;border-color:#5fb3c4}"
+].join("\n");
+
+</script>
+<script>
+var VERSION="3.5.0";
+var AP_PER_ROUND=5;
+var VERSION_DATE="2026-12-14";
+
+var AREAS=[
+{id:"A1",n:"大堂",zone:"A",req:"",gate:"",smell:"潮湿羊毛、蜡",snd:"挂钟不走的寂静，雨打天窗",tmp:"冷，穿堂风",pub:1},
+{id:"A2",n:"前台",zone:"A",req:"",gate:"",smell:"复写纸、旧木头",snd:"传真机偶尔吐纸",tmp:"微凉",pub:1},
+{id:"A3",n:"酒吧",zone:"A",req:"",gate:"",smell:"威士忌、发霉的绒布",snd:"手摇留声机发条走完的咔哒",tmp:"暖，壁炉余温",pub:1},
+{id:"A4",n:"餐厅",zone:"A",req:"",gate:"",smell:"冷掉的黄油",snd:"雨点打在落地窗上",tmp:"冷",pub:1},
+{id:"B1",n:"201",zone:"B",req:"",gate:"",smell:"湿雨衣、烟",snd:"滴水落在木地板",tmp:"冷",pub:1},
+{id:"B2",n:"202",zone:"B",req:"202 · 只能从阁楼天窗下来",gate:"3",smell:"樟脑、封存太久的空气",snd:"窗缝风声像有人在呼气",tmp:"极冷",pub:0},
+{id:"B3",n:"301",zone:"B",req:"301 反锁 · 周雨的钥匙，或破门（B3-01）",gate:"3",smell:"药、旧毛毯",snd:"反锁的门被风吹得轻响",tmp:"温",pub:0},
+{id:"B4",n:"302",zone:"B",req:"",gate:"",smell:"消毒水",snd:"笔记本翻页",tmp:"温",pub:1},
+{id:"C1",n:"厨房",zone:"C",req:"",gate:"",smell:"铁锈、冷油",snd:"后门被风顶开的吱呀",tmp:"冷",pub:1},
+{id:"C2",n:"洗衣房",zone:"C",req:"",gate:"",smell:"漂白水、湿棉",snd:"烘干机余温里的嗡鸣",tmp:"湿热",pub:1},
+{id:"C3",n:"员工宿舍",zone:"C",req:"",gate:"",smell:"汗、廉价烟草",snd:"收音机的电流杂音",tmp:"温",pub:1},
+{id:"C4",n:"储藏室",zone:"C",req:"",gate:"",smell:"纸箱、霉",snd:"保险柜转盘的涩响",tmp:"冷",pub:1},
+{id:"D1",n:"酒窖",zone:"D",req:"酒窖铁门 · 需餐车夹层的钥匙（A4-04）",gate:"1",smell:"橡木、铁锈、血",snd:"酒桶的滴水",tmp:"冷到刺骨",pub:1},
+{id:"D2",n:"锅炉房",zone:"D",req:"",gate:"",smell:"煤、焦糊",snd:"炉膛的低鸣",tmp:"烫",pub:1},
+{id:"D3",n:"地下通道",zone:"D",req:"地下通道 · 储藏室后窗（C4-06）或庭院老井（E1-06）",gate:"2",smell:"海水、淤泥",snd:"脚踝深的水声",tmp:"水温异常地暖",pub:1},
+{id:"D4",n:"阁楼",zone:"D",req:"阁楼 · 需手绘地图（B4-05）或爬梯",gate:"3",smell:"尘、干草、旧棉",snd:"屋顶雨声最响",tmp:"冷",pub:1},
+{id:"E1",n:"庭院",zone:"E",req:"",gate:"",smell:"红土、断掉的伞",snd:"雨打在伞骨上",tmp:"冷",pub:1},
+{id:"E2",n:"码头",zone:"E",req:"",gate:"",smell:"柴油、海藻",snd:"缆绳拍打木桩",tmp:"风大",pub:1},
+{id:"E3",n:"断桥",zone:"E",req:"",gate:"",smell:"新水泥、铁锈",snd:"桥下水流",tmp:"极冷",pub:1},
+{id:"E4",n:"礁石滩",zone:"E",req:"礁石滩 · 00:00 后潮水退去",gate:"2",smell:"海腥、湿发",snd:"浪打在礁石上",tmp:"冷，风割脸",pub:1},
+];
+
+var NODES=[
+{i:"A1-01",ar:"A1",n:"挂钟",a:"黄铜钟面停在 21:47，秒针被灰卡死；擦净玻璃→钟背的上弦孔里塞着一小团纸，写着“21:47 别修”（周德海的字）",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"A1-02",ar:"A1",n:"留言板",a:"三张留言：一张“给 302 的客人：别开窗”、一张“302 热水坏了”、一张空白；取走会触发全场提示“有人动了留言板”",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"A1-03",ar:"A1",n:"行李车",a:"车轮沾庭院红土；推开→车底压着一只女式手套，38 码，掌心有酒窖灰",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C10"],note:""},
+{i:"A1-04",ar:"A1",n:"地毯水渍",a:"水渍从门口延伸到楼梯，含盐不含雨；循迹→通向酒窖方向",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"A1-05",ar:"A1",n:"吊灯开关",a:"开关有新鲜油渍指印；拉闸→再断电 30 秒，全场陷入黑暗，任何人可趁机行动",t:"条件·1",ap:"1",kind:"cond",pct:0,c:[],note:""},
+{i:"A1-06",ar:"A1",n:"旧相框",a:"1998 年疗养院开业合影，周德海身边站着一个脸被划掉的年轻护工；取下（2AP）→背面写“1998.6 阿珍”，她就是林小满的母亲",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C19"],note:"阿珍＝林母"},
+{i:"A2-01",ar:"A2",n:"登记簿",a:"八个名字，第三行被涂改；强光下看（2AP）→纸背压痕是“林小满”；撕下→得到 C02，但留下撕痕",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C02"],note:""},
+{i:"A2-02",ar:"A2",n:"值班表",a:"当晚只有陈默签名；对照（2AP）→同一晚两次签名、字迹不符；翻复写纸（2AP）→C07",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C07"],note:""},
+{i:"A2-03",ar:"A2",n:"钥匙板",a:"清点→少一把酒窖钥匙；追问陈默（1AP）→“可能掉后院了”，他答得太快",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"A2-04",ar:"A2",n:"抽屉（锁）",a:"撬开→私账一页“沈 5000 钥匙”；失败→发出声响，全场收到“有人在撬前台”",t:"一次·2（70%）",ap:"2",kind:"once",pct:70,c:[],note:""},
+{i:"A2-05",ar:"A2",n:"电话",a:"拿起→线路被剪；看断口（2AP）→剪痕是剪刀造成的，不是刀",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"A2-06",ar:"A2",n:"传真机",a:"吐出一张未取走的传真：律师函，提到“林小满案·民事追偿”；看抬头（2AP）→收件人韩栋，日期今天",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C08"],note:""},
+{i:"A3-01",ar:"A3",n:"酒瓶",a:"两瓶开了，威士忌瓶口有口红印；比对→沈曼",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C09"],note:""},
+{i:"A3-02",ar:"A3",n:"两只酒杯",a:"两杯都喝过，一杯杯底有白色沉淀；取样→与 C04 一致",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C04"],note:""},
+{i:"A3-03",ar:"A3",n:"留声机",a:"手摇发条式，断电后唱片还在转（发条能撑四分钟）；取下唱片→背面刻“给小满”",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"A3-04",ar:"A3",n:"点唱机",a:"21:42 有人投币，曲目是《雾港之夜》；查记录→同一首歌三年前也点过",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"A3-05",ar:"A3",n:"沙发缝",a:"摸索→袖扣刻“韩”；深挖（2AP）→三年前收据，金额被磨掉",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C08"],note:""},
+{i:"A3-06",ar:"A3",n:"冰桶",a:"冰全化了、水已温；对照→有人说 22:40 还在这儿喝，但冰块一小时前就化了",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C09"],note:""},
+{i:"A4-01",ar:"A4",n:"长桌",a:"八副餐具，只有七人用过；第八副的刀叉摆得极整齐，像摆给一个不会来的人",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"A4-02",ar:"A4",n:"餐巾上的字",a:"“别去酒窖”；辨认笔迹（2AP）→与处方笺一致，顾维",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C03"],note:""},
+{i:"A4-03",ar:"A4",n:"壁炉",a:"灰里有未烧尽的纸角；扒灰（2AP）→“23 点，酒窖，你的病历”残片",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C03"],note:""},
+{i:"A4-04",ar:"A4",n:"餐车",a:"夹层藏着酒窖钥匙，钥柄上挂着一小片红土",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"A4-05",ar:"A4",n:"窗",a:"正对庭院；玻璃内侧有手印，五指张开，像有人贴着窗往外看",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"A4-06",ar:"A4",n:"服务铃",a:"铃下压着点菜单“2 人份，送 301”；问厨房→没人送过",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"B1-01",ar:"B1",n:"行李箱",a:"衣物整齐，全是深色；翻（2AP）→C05 剪报；底层→疗养院员工合影，陈默在列",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C05"],note:""},
+{i:"B1-02",ar:"B1",n:"窗台烟灰",a:"两种烟蒂；比对→一种只有韩栋抽，另一种是他递给别人抽的",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"B1-03",ar:"B1",n:"床头柜",a:"《雾港旧事》，扉页写“给阿满”；夹页（2AP）→批注“她不是自杀”",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C05"],note:"批注“她不是自杀”"},
+{i:"B1-04",ar:"B1",n:"浴室",a:"毛巾湿，排水口有淡血色；取样（2AP）→头发，染过，沈曼不染发",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"B1-05",ar:"B1",n:"门锁",a:"外部撬痕；比对（2AP）→与厨房工具吻合——有人想让她看起来被人撬过门",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"B1-06",ar:"B1",n:"雨衣",a:"还在滴水；摸口袋（2AP）→22:40 的停车票，车停在断桥那头",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C09"],note:""},
+{i:"B2-01",ar:"B2",n:"门牌",a:"“202”反面刻着“小满”两字；给旁人看→全场注意力被拉到这间房",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C17"],note:""},
+{i:"B2-02",ar:"B2",n:"床",a:"床单有长期凹陷，封存三年却没落灰；摸床沿→有近期擦过的水痕",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"B2-03",ar:"B2",n:"书桌",a:"一叠信纸，抬头“雾港疗养院”；读（2AP）→写了一半的求救信，编号第 37 封",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C16"],note:""},
+{i:"B2-04",ar:"B2",n:"窗",a:"窗锁死，窗框内侧有七道指甲抓痕；插销被拆过又装回去，螺丝是新的",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"B2-05",ar:"B2",n:"墙面",a:"壁纸下有一块被涂掉的字；刮开（2AP）→“他们锁了门”，落款 2023-08-14，旁边写着“0814”",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C17", "C05"],note:"“0814”是密码，“他们锁了门”是旧案物证"},
+{i:"B2-06",ar:"B2",n:"行李架",a:"空的，压痕很深；量（2AP）→曾放过一只很重的箱子，尺寸与陈默拖走的那只吻合",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"B3-01",ar:"B3",n:"反锁的门",a:"破门→巨响引来所有人；找钥匙（1AP）→钥匙在周雨手里",t:"条件·2",ap:"2",kind:"cond",pct:0,c:[],note:""},
+{i:"B3-02",ar:"B3",n:"桌上信封",a:"写给“小满”的信，未寄出；读（2AP）→落款被撕掉，信里写“那五个月我每天都在楼下听你敲墙”",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C16"],note:""},
+{i:"B3-03",ar:"B3",n:"衣柜",a:"旧护士服；口袋（2AP）→2023-08-14 排班条，签名“阿珍”，笔迹却与周德海的批注一致",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C07", "C19"],note:"同一张排班条——笔迹伪造是 C07，“死人还在排班”是 C19"},
+{i:"B3-04",ar:"B3",n:"床底",a:"铁盒；打开（2AP）→旧照片：周德海与一个五岁女孩在海边，女孩手里拿着同一款发卡",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"B3-05",ar:"B3",n:"镜子",a:"镜后藏着录音笔；播放（1AP）→三年前那句“把门锁上”，周德海的声音",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"B3-06",ar:"B3",n:"门缝房卡",a:"两张房卡，一张 301、一张 302；302 那张有新鲜指纹",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"B4-01",ar:"B4",n:"房间",a:"几乎空着，一只行李箱一本笔记；笔记写到 22:30 就停了，最后一页画着一栋楼的剖面",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C06"],note:"另作动线印证（动线不另计）"},
+{i:"B4-02",ar:"B4",n:"湿毛巾",a:"搭在椅背像刚用过；闻→消毒水味",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"B4-03",ar:"B4",n:"行李标签",a:"航班号，抵达日期三天前；对照她的话→她说昨晚才到",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"B4-04",ar:"B4",n:"窗",a:"窗外台有踩踏痕迹，从外进入；泥是庭院红土",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"B4-05",ar:"B4",n:"抽屉",a:"空白笔记本；抖（2AP）→手绘地图，标着酒窖暗格与阁楼天窗",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"B4-06",ar:"B4",n:"床头电话",a:"听筒没挂好；查记录（2AP）→22:49 有一通拨出未接通的电话",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"C1-01",ar:"C1",n:"后门",a:"没锁，门栓从里面打开；门框有新鲜撬痕，有人从外面拨开过",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"C1-02",ar:"C1",n:"泥脚印",a:"伸向酒窖，38 码；测量（2AP）→女鞋细跟，鞋底是庭院红土",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C10"],note:""},
+{i:"C1-03",ar:"C1",n:"垃圾桶药瓶",a:"安眠药空瓶，处方签顾维，日期今天，剂量栏被撕掉",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C04"],note:""},
+{i:"C1-04",ar:"C1",n:"冰箱",a:"食物没动；冷藏室（2AP）→密封袋里是三年前的病历复印件",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"C1-05",ar:"C1",n:"砧板",a:"刀不在刀架；寻找（2AP）→在洗碗池下，无血——有人想让刀看起来像凶器",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"C1-06",ar:"C1",n:"冰箱贴便条",a:"“今晚别锁后门”，字迹潦草；辨认（2AP）→不是陈默的字，是周德海的",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"C2-01",ar:"C2",n:"洗衣机",a:"湿的男式衬衫；查口袋（2AP）→今晚 01:30 的船票",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C12"],note:""},
+{i:"C2-02",ar:"C2",n:"烘干机",a:"有余温；清滤网（2AP）→深色西装纤维",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"C2-03",ar:"C2",n:"工作服",a:"三套员工服少一套，尺码偏小",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"C2-04",ar:"C2",n:"洗衣单",a:"“血渍，单独处理”；日期→2023-08-14",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"C2-05",ar:"C2",n:"地漏",a:"血水痕迹；取样（2AP）→与死者血型一致",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C11"],note:""},
+{i:"C2-06",ar:"C2",n:"晾衣绳外套",a:"黑外套没干；摸口袋（2AP）→车钥匙，挂着“罗”字牌",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"C3-01",ar:"C3",n:"上下铺",a:"陈默的铺位；翻枕头（2AP）→5000 现金与字条“钥匙已给”",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"C3-02",ar:"C3",n:"储物柜",a:"没锁；翻（2AP）→2023 疗养院工牌，照片是陈默，岗位“配餐”",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"C3-03",ar:"C3",n:"日记本",a:"记到 22:44 中断；细读（2AP）→“今晚她让我别待在前台”",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C09"],note:""},
+{i:"C3-04",ar:"C3",n:"排班表",a:"看墙上本月排班；找旧的（2AP）→钉孔对不上，被换过",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C07"],note:""},
+{i:"C3-05",ar:"C3",n:"窗",a:"正对后院与码头；窗台有新鲜泥土",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"C3-06",ar:"C3",n:"收音机",a:"本地台在播“断桥封闭，恢复时间待定”；调时间→22:30 起就在播",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"C4-01",ar:"C4",n:"货架",a:"旧被褥，其中一床是新的；掀开（2AP）→压着一件湿衣服，男式",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"C4-02",ar:"C4",n:"纸箱",a:"一箱三年前员工档案；翻（2AP）→2023 值班名单原件，护工“阿珍”在列——可她 2018 年就病故了，死人不会排班",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C19"],note:""},
+{i:"C4-03",ar:"C4",n:"保险柜",a:"密码 0814（见 B2-05）；打开→一叠转让协议，把旅馆抵给债主，附加条款写“拆除重建”",t:"条件·2",ap:"2",kind:"cond",pct:0,c:["C20"],note:""},
+{i:"C4-04",ar:"C4",n:"拖把与水桶",a:"桶里水是红的，没倒，水面浮着一层灰",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C11"],note:""},
+{i:"C4-05",ar:"C4",n:"电闸",a:"总闸；查（2AP）→一根保险丝被拔，断口是新的，不是烧断",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"C4-06",ar:"C4",n:"后窗",a:"窗下是检修口，通向地下通道，要侧身挤过去",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"D1-01",ar:"D1",n:"酒架",a:"第三层放着铜船锚，底座有血与头发，锚爪缝里嵌着一小片头皮；细看→刻“雾港 1998”",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C01"],note:""},
+{i:"D1-02",ar:"D1",n:"地面血迹",a:"血泊在门口、尸体在门内，方向不符；测量（2AP）→拖痕 3.2 米，中间有毡垫压痕",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C11"],note:""},
+{i:"D1-03",ar:"D1",n:"断绳",a:"被割断的绳；比对→与码头缆绳同款",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C12"],note:""},
+{i:"D1-04",ar:"D1",n:"旧照片箱",a:"疗养院旧物；翻（2AP）→2023 年值班记录原件",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C07"],note:""},
+{i:"D1-05",ar:"D1",n:"暗格",a:"需 B4-05 地图；打开→现金与一封信；读（1AP）→周德海写给周雨的忏悔信，提到“阁楼上那五个月”",t:"条件·2",ap:"2",kind:"cond",pct:0,c:[],note:""},
+{i:"D1-06",ar:"D1",n:"排水沟",a:"沟里有血水；循迹（2AP）→通向地下通道，有人冲洗过东西",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C11"],note:""},
+{i:"D2-01",ar:"D2",n:"锅炉",a:"还在烧，炉门半开；查炉膛（2AP）→未烧尽的纸片，是顾维的处方副页，剂量栏被撕",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C04"],note:""},
+{i:"D2-02",ar:"D2",n:"煤堆",a:"被动过；扒开（2AP）→铁盒，装着顾维的病历袋，11 次注射记录",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"D2-03",ar:"D2",n:"铁锹",a:"锹头有新泥；比对→庭院红土",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"D2-04",ar:"D2",n:"管道",a:"侧耳→能听见酒窖方向；静听（1AP）→22:48 左右一声闷响，之后静了 12 秒",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"D2-05",ar:"D2",n:"墙上刻字",a:"“对不起”，刻得很旧；辨认（2AP）→周德海的笔迹，刻于三年前",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"D2-06",ar:"D2",n:"煤铲布条",a:"煤铲挂着深色呢料布条；比对（2AP）→与顾维外套袖口缺口吻合",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"D3-01",ar:"D3",n:"通道口",a:"积水到脚踝，水是温的；水底细砂被搅动过",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"D3-02",ar:"D3",n:"墙上刻痕",a:"五道一组，一共三十组（150 天）——有人在这里数过送饭的日子，分法与阁楼墙面正好相反",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"D3-03",ar:"D3",n:"铁门",a:"单人拉不动；两人同时→打开，通向庭院老井",t:"联动·1+1",ap:"1+1",kind:"link",pct:0,c:["C24"],note:""},
+{i:"D3-04",ar:"D3",n:"遗落的鞋",a:"女式鞋，38 码，另一只不在；查鞋底（2AP）→红土与酒窖灰",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C10"],note:""},
+{i:"D3-05",ar:"D3",n:"手电筒",a:"还亮着，电池是新的；看尾部（2AP）→贴着“301”标签",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"D3-06",ar:"D3",n:"尽头的梯子",a:"通到庭院老井与码头；爬上去（2AP）→留下清晰脚印",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"D4-01",ar:"D4",n:"旧床",a:"铺得整齐，枕头下有根长头发，发梢是黑的；床脚铁环磨得发亮",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"D4-02",ar:"D4",n:"相册",a:"疗养院合影，每张都有一个护工被剪掉；翻（2AP）→剪口新旧不一，最后一张是 2023 年剪的",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C16", "C05"],note:"剪口停在 2023 年，同时是旧案物证"},
+{i:"D4-03",ar:"D4",n:"木箱",a:"林小满遗物；翻（2AP）→日记第二册，写着“他们说要放我走”",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C16"],note:""},
+{i:"D4-04",ar:"D4",n:"天窗",a:"推开→能爬到屋顶看清整栋楼动线；看（2AP）→雨里谁走过一目了然",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"D4-05",ar:"D4",n:"身高线",a:"墙上一百五十道划痕，每三十道一组，最高一道刻到 165cm，日期停在 2023-08",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C16"],note:"150 道划痕直接数出拘禁天数"},
+{i:"D4-06",ar:"D4",n:"通风管",a:"贴上耳朵→能听到 301、302，也能听到酒窖；静听（2AP）→录到一段对话，需与 C13 对照",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C23"],note:""},
+{i:"E1-01",ar:"E1",n:"石凳",a:"水渍与烟灰；比对→韩栋的烟，另一种是他递给别人抽的",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"E1-02",ar:"E1",n:"花坛",a:"土被翻过；挖（2AP）→女式鞋，38 码，鞋跟有血",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C10"],note:""},
+{i:"E1-03",ar:"E1",n:"脚印",a:"两人脚印，一深一浅；测量（2AP）→深的是负重者，步幅短",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C11"],note:"步幅另作 C10 的定位印证，不计 C10 入口"},
+{i:"E1-04",ar:"E1",n:"断掉的伞",a:"伞骨折断，伞面有血点，血迹朝内——伞是挡过什么的",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"E1-05",ar:"E1",n:"监控摄像头",a:"镜头被喷漆；拆底座（2AP）→存储卡还在，可读 22:45–23:00 的出入口影像；老式设备，仅画面、无声音",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"E1-06",ar:"E1",n:"老井",a:"井盖被动过；掀开（2AP）→下面不是井，是通道入口，井绳上挂着水",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C24"],note:""},
+{i:"E2-01",ar:"E2",n:"小船",a:"清点→少一条；看缆绳→断口与 D1-03 吻合",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C12"],note:""},
+{i:"E2-02",ar:"E2",n:"缆绳",a:"新接的绳结；解（2AP）→水手结，韩栋当过船员",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"E2-03",ar:"E2",n:"水边脚印",a:"脚印到水边消失；细看（2AP）→拖痕，像拖过箱子，箱子后来被抬走",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C12"],note:""},
+{i:"E2-04",ar:"E2",n:"油桶",a:"空桶，新油渍，桶盖没盖，急着加完就走",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C12"],note:""},
+{i:"E2-05",ar:"E2",n:"木箱",a:"被当凳子坐过，箱面一圈湿痕；掀开（2AP）→一箱行李，标签“沈曼”，衣物是干的",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"E2-06",ar:"E2",n:"系船柱",a:"新绳旧绳混用；辨认（2AP）→一截是窗帘绳，来自 201 房",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"E3-01",ar:"E3",n:"断口",a:"钢筋外露，混凝土有三层：老桥、三年前补的、今年新抹的；断在新旧交界处",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C21"],note:""},
+{i:"E3-02",ar:"E3",n:"警示牌",a:"被移过位置，原本在路中间，现在立在草丛",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"E3-03",ar:"E3",n:"车辙",a:"一深一浅，有车在雨里掉头；量（2AP）→轮胎与罗敬川的车一致，车停在桥头",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C21"],note:"车辙；亦旁证罗敬川当晚行踪，不计入 C14"},
+{i:"E3-04",ar:"E3",n:"电话亭",a:"镇上唯一信号点；查记录（2AP）→22:40 一通打给律师的电话，通话 4 分钟，证明他当晚在桥头",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"E3-05",ar:"E3",n:"桥下",a:"俯瞰→能看到礁石滩与一条搁浅的船，船身倾斜",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C22"],note:""},
+{i:"E3-06",ar:"E3",n:"路障",a:"被人为搬开过，压痕是新的，脚印通向旅馆",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C21"],note:"亦提供路障被搬开的时间锚点"},
+{i:"E4-01",ar:"E4",n:"礁石",a:"三年前坠崖落点，石面有撞击白痕；查石缝（2AP）→卡着一枚发卡",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C18"],note:""},
+{i:"E4-02",ar:"E4",n:"石缝",a:"2023 年款发卡，内侧刻“满”；卡在离水面 1.2 米处——她是撞在石上，不是落水",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C18"],note:""},
+{i:"E4-03",ar:"E4",n:"搁浅的船",a:"正是码头少的那条，船底卡在礁石间；查船（2AP）→船舱有现金箱，箱盖开着",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C22"],note:""},
+{i:"E4-04",ar:"E4",n:"潮水线",a:"拖拽痕迹通向断桥；痕迹在潮水线以上，拖的时候还没涨潮",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C21"],note:""},
+{i:"E4-05",ar:"E4",n:"塑料袋",a:"湿透的男式衬衫，口袋里有张被泡烂的名片",t:"一次·1",ap:"1",kind:"once",pct:0,c:[],note:""},
+{i:"E4-06",ar:"E4",n:"岩壁刻字",a:"“小满 2023.8.14”；拓印（2AP）→刻痕很深，是坠崖前一周刻的，她提前来踩过点",t:"一次·1",ap:"1",kind:"once",pct:0,c:["C18"],note:""},
+];
+
+var CLUES=[
+{id:"C01",n:"铜船锚（血、头发、头皮）",type:"物证",src:"D1-01、会议一强制推送“创口呈锚形”",to:"凶器",note:""},
+{id:"C02",n:"涂改的登记页",type:"物证",src:"A2-01、会议二强制推送“登记页有涂改”",to:"旧案存在",note:""},
+{id:"C03",n:"“23 点，酒窖”纸条",type:"物证",src:"A4-02、A4-03",to:"顾维设局",note:""},
+{id:"C04",n:"安眠药（顾维处方）",type:"物证",src:"C1-03、A3-02、D2-01",to:"下药",note:""},
+{id:"C05",n:"三年前剪报",type:"物证",src:"B1-01、B1-03、B2-05、D4-02",to:"旧案",note:""},
+{id:"C06",n:"林小满日记·第一册",type:"私人",src:"林知夏主动出示、B4-01",to:"动机",note:""},
+{id:"C07",n:"三年前值班记录",type:"物证",src:"A2-02、D1-04、C3-04、B3-03",to:"伪证",note:""},
+{id:"C08",n:"韩栋的收据与传真",type:"物证",src:"A3-05、A2-06",to:"封口费",note:""},
+{id:"C09",n:"沈曼在场的侧证",type:"证言",src:"A3-01、A3-06、B1-06、C3-03",to:"凶手",note:""},
+{id:"C10",n:"38 码鞋印（四处）",type:"痕迹",src:"C1-02、A1-03、E1-02、D3-04",to:"沈曼",note:""},
+{id:"C11",n:"尸体被拖拽 3.2 米",type:"痕迹",src:"D1-02、C2-05、D1-06、E1-03、C4-04",to:"凶手慌乱",note:"E1-03 是那双脚印的步幅分析"},
+{id:"C12",n:"少了一条船与船票",type:"痕迹",src:"E2-01、C2-01、D1-03、E2-03、E2-04",to:"逃跑计划",note:""},
+{id:"C13",n:"直播音频",type:"电子",src:"许澄主动",to:"死亡时间",note:""},
+{id:"C14",n:"理赔报告与交易录音（同一公文包）",type:"物证",src:"罗敬川公文包",to:"不是意外",note:"E3-04 电话亭为当晚行踪旁证，不计入 C14"},
+{id:"C15",n:"三年前的聊天记录",type:"电子",src:"许澄主动",to:"林小满的最后时刻",note:""},
+{id:"C16",n:"日记第二册与相册",type:"物证",src:"D4-02、D4-03、B3-02、B2-03、D4-05",to:"长期拘禁",note:""},
+{id:"C17",n:"202 门牌与墙上的字",type:"物证",src:"B2-01、B2-05",to:"现场还原",note:""},
+{id:"C18",n:"发卡与岩壁刻字",type:"物证",src:"E4-01、E4-02、E4-06",to:"坠崖地点",note:""},
+{id:"C19",n:"2023 员工名单原件",type:"物证",src:"C4-02、A1-06、B3-03",to:"谁在说谎（死人仍在排班）",note:""},
+{id:"C20",n:"转让协议",type:"物证",src:"C4-03",to:"金钱链",note:""},
+{id:"C21",n:"断桥车辙与断口",type:"痕迹",src:"E3-01、E3-03、E3-06、E4-04",to:"有人想跑",note:""},
+{id:"C22",n:"搁浅的船",type:"物证",src:"E4-03、E3-05",to:"逃跑失败",note:""},
+{id:"C23",n:"通风管录音",type:"电子",src:"D4-06",to:"原声还原（须与 C13 同段对照，C13 不是入口）",note:""},
+{id:"C24",n:"老井与地下通道结构",type:"痕迹",src:"E1-06、D3-03",to:"地图闭环",note:""},
+];
+</script>
+<script>
+var ROLES=[
+{id:"chen",name:"陈默",job:"前台",age:28,slot:"前台",
+ pub:"旅馆夜班前台，来了两年，话少，什么都记得住。",
+ past:"2023 年他 25 岁，在这栋楼做杂工，负责给阁楼送饭，送了 150 天。",
+ blank:"22:44 离岗，去后门把酒窖钥匙交给沈曼，收了 5000 元。",
+ secret:"他知道阁楼里关过人；三年前他亲手拖走过一只行李箱，箱子里是林小满的遗物，他扔进了礁石滩。",
+ goal:"不要让任何人知道 22:44 之后他不在前台。",
+ lie:"我整晚都在前台。",
+ crack:"值班表（A2-02）、私账（A2-04）、枕下现金（C3-01）、日记中断（C3-03）。",
+ quote:"我记得住所有人的房号，就是记不住那五个月。",
+ act:"动线位。他掌握所有门的开法，是唯一能给出“谁在几点经过前台”的人，但他给出的每一条时间都要打折。",
+ carry:"",
+ lies:{
+  t1:"断电的时候我在前台点蜡烛，一直没动。",
+  t2:"22:44？我在前台，登记本还没收。",
+  old:"三年前我不在这儿，我在镇上打零工。",
+  obj:"现金？借的，我妹妹住院。",
+  yn:"否。除了雇佣，没有。",
+  say:["我先说清楚：前台的位置看不见走廊，能看到的只有登记本。","有人问我时间，我给的每一条你们都该打个折，包括我自己说的。","我不想指认谁。这楼里每个人都在替自己遮一件事。"],
+  rel:"老板？他是老板，我是前台，就这样。",
+  saw:"我没看见谁，前台看不见走廊。",
+  door:"钥匙板一直是满的，我没数过。",
+  why:"我在这儿上班，还能为什么来。"},
+ deflect:["这个我真记不清了。","你先说你们查到了什么。","你问这个，是想说谁还需要钱吗？"]},
+
+{id:"shen",name:"沈曼",job:"旅行作家",age:34,slot:"201",
+ pub:"独自旅行，说要写一本关于海岸旅馆的书，随身带一台老式录音机。",
+ past:"林小满的姐姐，本名林曼。母亲沈秀珍是疗养院护工，人称“阿珍”，2018 年病故；妹妹死后她把姓改回母亲的“沈”。她查了三年，写过十七万字没人出版的稿子。",
+ blank:"22:44 从后门接过陈默的酒窖钥匙，22:45 开门下去（铁门回弹落锁），躲在酒桶后等；22:45:40 周德海用总钥匙进来，22:48:12 动手，22:49:30 经地下通道离开，不回原路。",
+ secret:"她本可以在 21:40 转身就走。周德海在那场争吵里说了一句“你妹妹的事，我明天就去说清楚”——这句话让她的三年调查变成了对自己的判决。",
+ goal:"让妹妹的死永远停在“一个女孩失足坠崖”这个说法上，不要变成“被关了五个月”。",
+ lie:"断电时我在酒吧，一直没动。",
+ crack:"酒杯口红印（A3-01）、38 码鞋印四处（C10）、码头行李（E2-05）、花坛女鞋（E1-02）、雨衣口袋的停车票（B1-06）。",
+ quote:"你们要找的是杀他的人，不是他对她做过什么。这两件事，你们只愿意查一件。",
+ act:"凶手位。她的强大不在于撒谎，而在于她说的每一句都是真的，只是顺序不对。",
+ carry:"",
+ lies:{
+  t1:"断电时我在酒吧，一直没动。",
+  t2:"22:44 我在吧台，酒还没喝完。",
+  old:"三年前我在写一本书，跟他没关系。",
+  obj:"口红印？我喝过那瓶酒，这不犯法。",
+  yn:"是。不止采访。",
+  say:["我写书，所以我问的问题比你们多。这不代表我知道答案。","三年前这栋楼也开过门，只是那年的事没人愿意写下来。","我不急着指认。急着指认的人，通常是想让别人别看他。"],
+  rel:"我采访过他，为了书。",
+  saw:"我看见顾医生从楼上下来，很急。",
+  door:"钥匙？我连厨房在哪都不知道。",
+  why:"写书。这里值得写的地方比你们想的多。"},
+ deflect:["你想问的是我，还是你各自那一晚在做什么？","我说的是真的，只是你没听全。","先回答我一个问题：202 为什么封着？"]},
+
+{id:"gu",name:"顾维",job:"医生",age:45,slot:"302",
+ pub:"镇上诊所医生，全场唯一能判断伤口的人，说话慢，习惯先看人的手。",
+ past:"疗养院时期的值班医生。2023 年他给林小满注射过 11 次镇静剂，签了“意外坠亡”。",
+ blank:"22:12 下药，22:36 进 302 翻行李，22:48:12 在锅炉房听见闷响，没有出来。",
+ secret:"他下药只为拿回病历袋——那本病历里有他 11 次注射记录。他听见闷响时以为只是药效发作摔倒，关门继续烧处方副页；他后来明白了，但已经晚了。",
+ goal:"拿回锅炉房煤堆下的病历袋，在警察来之前烧掉。",
+ lie:"我一直在房间休息。",
+ crack:"药瓶处方签（C1-03）、杯底沉淀（A3-02）、煤堆铁盒（D2-02）、煤铲布条（D2-06）、302 房卡指纹（B3-06）。",
+ quote:"我只负责让人不疼。疼不疼，从来不是我能决定的事。",
+ act:"权威位 + 共犯。他握有死亡时间的解释权，因此他能撒谎而不被当场拆穿；但他是唯一能让“一击致死”变成“药物 + 一击”的人。",
+ carry:"",
+ lies:{
+  t1:"我在房间休息，我什么都没听见。",
+  t2:"22:44 我已经回房了，我睡得早。",
+  old:"我那时在诊所，值班表上有名字。",
+  obj:"药？我开的处方，给失眠的病人。",
+  yn:"否。只是看诊。",
+  say:["从医学上说，你们现在讨论的很多说法都不成立，但我不想纠正。","我给他看过病。看病的记录在诊所，不在我脑子里。","别把可能当确定。这楼里已经有一个被可能害死的人了。"],
+  rel:"我给他看过手抖，老年人常见。",
+  saw:"楼道很黑，我没看清。",
+  door:"我没有总钥匙，那是老板的。",
+  why:"他请我来看看他的手，就这样。"},
+ deflect:["你用的词不准确，先把概念说清楚。","剂量不是你想的那样，你不懂。","谁跟你说药的事？"]},
+
+{id:"lin",name:"林知夏",job:"学生",age:21,slot:"302",
+ pub:"独自旅行的大学生，安静，一直在记笔记，笔迹很小。",
+ past:"林小满的表妹。她带来姐姐日记的第一册，也知道自家收过一笔三十万的“抚慰金”。",
+ blank:"22:30 写完笔记后离房，下楼想找沈曼谈旧案，没等到人，在大堂与楼梯间待到 22:50；回房发现行李被翻过，只看见一个上楼的背影。",
+ secret:"她知道凶手是谁——她认得表姐的笔迹。她不能说，因为一旦旧案公开，她母亲就是收钱的人。",
+ goal:"找出真相，但不能亲手把凶手交出去。",
+ lie:"我只是来旅游的。",
+ crack:"行李标签（B4-03，抵达日期三天前）、手绘地图（B4-05）、日记第一册（C06）。",
+ quote:"我记下来，是因为我怕以后连她叫什么都要靠别人告诉我。",
+ act:"钥匙位。她手里的日记第一册与手绘地图是打开阁楼与暗格的唯一路径，她的沉默本身就是一种筹码。",
+ carry:"C06",
+ lies:{
+  t1:"我在大堂坐着，我不太敢一个人在房间。",
+  t2:"22:44 我在楼梯间，等一个人。",
+  old:"三年前我还在上高中，家里的事我不清楚。",
+  obj:"笔记本是我自己的，我在写游记。",
+  yn:"否。我不认识他。",
+  say:["我记东西是因为我怕忘，不是因为我在收集谁的把柄。","202 那间房一直封着。没人问，我就也没提。","我不想第一个说话。第一个说话的人最容易被记住。"],
+  rel:"我不认识他，我是来住的。",
+  saw:"我看见一个背影上楼，没看清是谁。",
+  door:"我没有钥匙，我的房卡在自己包里。",
+  why:"我只是来旅游的。"},
+ deflect:["我记下来是因为我怕忘。","你要看日记？那先谈谈条件。","202 为什么封着，你们问过吗？"]},
+
+{id:"han",name:"韩栋",job:"商人",age:52,slot:"大堂",
+ pub:"旅馆旧合伙人，这次来谈收购，说话大声，喜欢替别人倒酒。",
+ past:"三年前付封口费的人。他买下旅馆不是为了赚钱，是为了把阁楼连同那五个月一起拆掉。",
+ blank:"22:20 搬开路障，22:28 桥塌后回餐厅，23:20 去码头解缆。",
+ secret:"他带了一箱现金，本打算连夜走水路；他怕的不是杀人案，是那封律师函——旧案一翻，他签字的那份转让协议就成了证据。",
+ goal:"保住名声，带走那箱钱。",
+ lie:"我只是来谈生意的。",
+ crack:"袖扣（A3-05）、收据与传真（C08）、水手结（E2-02）、搁浅的船（E4-03）、湿衬衫船票（C12）。",
+ quote:"这楼里最贵的不是房费，是没人提的那件事。",
+ act:"误导线核心。他的痕迹最多、最像凶手，动机却最不成立——他要的是拆掉这栋楼，不是杀死一个已经答应卖楼的人。",
+ carry:"",
+ lies:{
+  t1:"我在餐厅，我在跟人谈价。",
+  t2:"22:44 我在餐厅喝汤，我哪儿也没去。",
+  old:"三年前我在做别的生意，这楼跟我没关系。",
+  obj:"袖扣是我的，掉了而已。",
+  yn:"是。我们是合伙人。",
+  say:["我做生意，不讲情面，但我也不做赔本的买卖。","这楼我打算买，所以我比你们更不希望它出事——出事就跌价。","你们查人可以，别把我算进去。我的账在岸上，不在这儿。"],
+  rel:"合伙人。他欠我钱，我欠他楼。",
+  saw:"我看见顾医生在楼梯上，两次。",
+  door:"我连自己房间的钥匙都记不住。",
+  why:"谈生意。这楼我打算买。"},
+ deflect:["我建议你们先查顾维。","生意人的事，说了你也不懂。","这楼里最贵的是没人提的那件事。"]},
+
+{id:"zhou",name:"周雨",job:"死者女儿",age:26,slot:"301",
+ pub:"旅馆名义继承人，第一个发现尸体的人，从尖叫之后就一直在发抖。",
+ past:"三年前她 23 岁，在楼梯口撞见父亲锁上 202 的门；她也听见过阁楼上的敲墙声，以为是老鼠。",
+ blank:"22:35 回 301 取东西（想拿暗格里的忏悔信），22:50 才下楼。",
+ secret:"她知道地下室有暗格，也知道父亲写过一封信；她想在警察来之前把信拿走烧掉——不是为了保护父亲，是为了保护自己那五个月的沉默。",
+ goal:"拿到暗格里的东西，然后离开这栋楼。",
+ lie:"我 22:50 才下楼。",
+ crack:"301 钥匙与手绘地图（B3-01、B3-05）、忏悔信（D1-05）、陈默的目击（C3-03）。",
+ quote:"我以为那是老鼠。我每天晚上都这么告诉自己。",
+ act:"继承位。她掌握 301 的钥匙与父亲的秘密，也掌握终局“私了”结局的开关。",
+ carry:"",
+ lies:{
+  t1:"我在房间，我听见尖叫才下来。",
+  t2:"22:44 我在 301，我没出去过。",
+  old:"三年前我什么都不知道，我还在念书。",
+  obj:"钥匙是我爸给我的，一直在我包里。",
+  yn:"是。他是我父亲。",
+  say:["我不太会说话。我爸也不太会。我们俩就这样。","我以为那是老鼠。我知道这话听起来像在推。","如果你们要指认谁，别看我。我真的不知道。"],
+  rel:"他是我爸。我们不太说话。",
+  saw:"我什么都没看见，我一直在发抖。",
+  door:"301 是反锁的，钥匙在我这儿。",
+  why:"这是我家的楼。"},
+ deflect:["求你别问了，我真的不知道。","我以为那是老鼠。","我下去拿了个充电器，就这样。"]},
+
+{id:"xu",name:"许澄",job:"网络主播",age:24,slot:"202",
+ pub:"来拍“废弃旅馆探险”直播，设备一直开着，说话很快。",
+ past:"三年前她 21 岁，是林小满最后的网友。她收到“他们锁门了”，没有报警，因为怕父母知道她在网上和陌生人聊天。",
+ blank:"22:46 把手机架在走廊，22:52 之后一直在删素材。",
+ secret:"直播没关，录到了断电前后六分钟；她听得出那句“对不起”是谁的声音，因为三年前的语音她存了三年。",
+ goal:"把素材带出去做成爆款——这是她唯一能让自己不那么像一个逃兵的方式。",
+ lie:"我是第一次来这里。",
+ crack:"直播存储卡（C13）、三年前的聊天记录（C15）、设备架设位置（E1-05 监控卡可读）。",
+ quote:"我二十一岁的时候没敢按那个键。今天我至少可以把声音放给你们听。",
+ act:"电子取证位。她提供别人拿不到的时间戳证据，但一旦公开，她就必须解释自己为什么沉默三年。",
+ carry:"C13,C15",
+ lies:{
+  t1:"我在走廊调设备，我全程都在拍。",
+  t2:"22:44 我在架第二台机器。",
+  old:"三年前？我在上大专，我不认识她。",
+  obj:"存储卡是我的素材，别碰。",
+  yn:"否。我只是来拍素材。",
+  say:["我是来拍素材的。素材能卖，但命不能。","你们查过她吗？我二十一岁的时候没敢按那个键。","我习惯先看，后说。这次我先说了。"],
+  rel:"我不认识他，我是来拍探险的。",
+  saw:"我拍到了一些东西，但我还没看。",
+  door:"我连后门在哪都不知道。",
+  why:"我是第一次来这里。"},
+ deflect:["你们查过她吗？","素材我可以卖，不白给。","我二十一岁的时候没敢按那个键。"]},
+
+{id:"luo",name:"罗敬川",job:"保险调查员",age:58,slot:"201",
+ pub:"来复核一桩旧案理赔，公文包不离手，说话带公文腔。",
+ past:"三年前林小满的意外险由他结案。报告“目击者”一栏被涂掉的那个人就是他——那晚他在楼下，看见 202 的窗开着。",
+ blank:"22:40 在电话亭联系律师，22:45 之后在车里，没有进楼。",
+ secret:"赔款最终流进周德海账户，他拿了其中 8 万“咨询费”。原件在后备箱，他要在警察来之前烧掉。",
+ goal:"拿回理赔原件并销毁。",
+ lie:"我只是例行公事。",
+ crack:"公文包里的理赔报告与交易录音（C14）、后备箱原件、电话亭记录（E3-04）、晾衣绳上的车钥匙（C2-06）、桥头车辙（E3-03）。",
+ quote:"文件上写的是意外。我只是签字的人，不是写故事的人。",
+ act:"金钱链位。他把“谁受益”补全，也是唯一持有官方文件、能证明“这不是意外”的人。",
+ carry:"C14",
+ lies:{
+  t1:"我在车里，我没进楼。",
+  t2:"22:44 我在电话亭，联系律师。",
+  old:"那案子程序上没问题，我复核过。",
+  obj:"公文包是客户资料，保密。",
+  yn:"是。公事关系。",
+  say:["我签的字，我认。但签字不等于我知道全部。","文件上写的是意外。文件是谁写的，你们可以查。","公事归公事。我不替任何人遮，也不替任何人添。"],
+  rel:"我是他的保险调查员，公事。",
+  saw:"雨太大，我什么都没看见。",
+  door:"我没有这栋楼的任何钥匙。",
+  why:"我只是例行公事。"},
+ deflect:["这是保密义务，我不能说。","文件上写的是意外。","我只是签字的人。"]}
+];
+
+var HOOKS=[
+{t:"会议一后",x:"每人发现口袋里多了一样不属于自己的东西（钥匙、纽扣、字条）",u:"制造“有人接近过我”的恐慌"},
+{t:"会议二前",x:"301 的灯亮着，但门反锁，屋里没人",u:"把注意力引向死者房间"},
+{t:"会议二后",x:"码头少了一条船",u:"开启逃跑线，制造第二嫌疑人"},
+{t:"会议三后",x:"断桥那头出现车灯，十分钟后又灭了",u:"暗示有人想走又折返，为 E5 铺垫"}
+];
+
+var PUSHES=[
+{p:1,x:"尸检初判：钝器伤，创口呈锚形",c:"C01",u:"替代 C01 的直接搜证"},
+{p:2,x:"两条痕迹尚未公开：登记页有涂改、洗衣房有血渍",c:"C02",u:"指明方向，不指明人"},
+{p:3,x:"拖拽痕迹 3.2 米，方向由酒架向门口",c:"C11",u:"把凶手的动作暴露一半"},
+{p:4,x:"断桥那头，警灯已经能看见了",c:"",u:"终局前的压迫"}
+];
+
+var EVENTS=[
+{k:"e1",t:"21:40 的争吵",near:"沈曼把杯子往台面上一放，说“你欠我一条命”。周德海没抬头，手一直按在吧台上，面前的威士忌已经第三杯。",mid:"酒吧里有个女人在说“你欠我一条命”，声音不高，每个字都很清楚。周德海回了句什么，被留声机盖住了。",far:"楼下有一阵争吵，听不清内容，只听见玻璃杯磕在木台面上的声音，很重。之后点唱机响了。"},
+{k:"e2",t:"22:47 的断电",near:"灯先闪了两下，然后全灭。配电箱方向“啪”的一声，接着是冰箱压缩机停转的余音。",mid:"整栋楼黑了。雨声突然变大，因为没有别的声音了。楼上有人喊了一句“跳闸了吧”。",far:"房间黑了，走廊尽头还剩一点应急灯的红。你听见楼下有人喊，然后是门轴声，说不清是哪一扇。"},
+{k:"e3",t:"22:48:12 的一击",near:"一声闷响，像湿木头被撞了一下。很短。然后是金属在地上滚的声音，滚了半圈就停了。",mid:"楼下传来一声闷响，接着是什么东西倒了。有人说了半个字，被雨声盖住。",far:"你听见一个很闷的声音，还以为是雷。之后十分钟里，没有任何人上楼。"},
+{k:"e4",t:"22:49–22:52 的拖拽",near:"有什么被拖着走，从酒架那头往门口，摩擦声一下一下，中间停了一次。灯在这时候复明了三秒。",mid:"楼下有摩擦声，很慢，一直没停。中间停了一次，然后是门轴声。",far:"走廊尽头有个影子在动，很低，像是有人在地上挪东西。"},
+{k:"e5",t:"22:52 的尖叫",near:"周雨站在酒窖门口，手还扶着门框。她叫了一声就停住了，然后开始发抖，一直没再说话。",mid:"楼上有人尖叫，很短，然后是一片静。有人开始跑。",far:"你听见尖叫，从楼下传上来，中间隔了两层楼板和一场雨。"}
+];
+
+var LEVELS=[
+{k:"casual",n:"休闲",d:"判定只需 C01 + C10 + C05，终局前给一次“再看一眼”软提示",note:"两者齐即可指认"},
+{k:"standard",n:"标准",d:"需两条独立证据链；C09 替代 C10 时必须补一条定位证据",note:"默认档"},
+{k:"hard",n:"硬核",d:"四条链缺一不可",note:"C01+C10+C11 / C05+(C06|C16)+C07 / C14|C20"},
+{k:"nightmare",n:"噩梦",d:"同硬核 + 定时 + 原声归属 + 当面质询 + 答出下药者不是击杀者",note:"只有主动勾选才启用"}
+];
+
+var ENDINGS={
+E1:{n:"雾散",c:"判定成立 + 选择公开阁楼",r:"沈曼被捕，旧案改判非法拘禁致死，旅馆被查；八人各自面对自己的那部分。"},
+E2:{n:"钟停",c:"判定成立 + 选择只公开凶杀",r:"沈曼以故意杀人定罪，旧案仍是“意外”，林小满第二次被抹掉。"},
+E3:{n:"替罪",c:"指认错误（韩栋、顾维、陈默任一人）",r:"真凶离开，被指认者承担；系统在结局页列出被忽略的三条证据。"},
+E4:{n:"修补",c:"周雨与沈曼达成交易，且未提交 C16/C20",r:"全员沉默，旅馆照常开门；结局页只有一行字“第二年，旅馆换了新招牌”。"},
+E5:{n:"水路",c:"会议三前未封锁码头，且未提交 C12 + C22",r:"沈曼从礁石滩上船离开；警灯到时，楼上只剩一间空房。"}
+};
+
+var RULES={
+casual:{killer:[["C01","C10"]],motive:[["C05"]],old:[],time:[],note:"两者齐即可指认"},
+standard:{killer:[["C01","C10"],["C01","C09","C03|C13"]],motive:[["C05","C02"]],old:[],time:[],note:"需两条独立证据链"},
+hard:{killer:[["C01","C10","C11"]],motive:[["C05","C06|C16","C07"]],old:[["C14|C20"]],time:[],note:"四条链缺一不可"},
+nightmare:{killer:[["C01","C10","C11"]],motive:[["C05","C06","C16","C07"]],old:[["C14","C20"]],time:[["C13","C23"]],note:"同硬核 + 定时 + 原声归属"}
+};
+var RULE_6P_STANDARD={killer:[["C01","C11"]],motive:[["C05","C02"]],old:[],time:[],note:"6 人局标准档：C01 + C11 整条替换"};
+
+var MISLEAD=[
+{m:"韩栋的船与现金",d:"他杀了人想跑",t:"他只想跑，且没有作案时间",b:"C13 时间戳 + C08 律师函"},
+{m:"顾维的纸条与药",d:"他杀了人",t:"他下药，但一击来自沈曼",b:"C11 拖拽 + 药物剂量"},
+{m:"陈默的 5000 元",d:"他收钱杀人",t:"他只卖了钥匙，不知情",b:"C01 力道 + C03 纸条"},
+{m:"厨房的刀",d:"凶器是刀",t:"刀无血，被故意摆出来",b:"C01 锚形伤口"},
+{m:"断桥的新断口",d:"有人炸桥",t:"三年前的劣质抢修",b:"E3-01 三层混凝土"}
+];
+
+var TIMELINE=[
+{k:"22:44",x:"陈默在后门把酒窖钥匙交给沈曼",f:"chen"},
+{k:"22:45",x:"沈曼开门下酒窖，铁门回弹自锁",f:"shen"},
+{k:"22:45:40",x:"周德海用总钥匙进酒窖",f:""},
+{k:"22:47:00",x:"全楼断电",f:""},
+{k:"22:48:12",x:"一击，右侧枕部，锚形凹陷",f:"shen"},
+{k:"22:49:10",x:"死亡。此前 58 秒，凶手无法离开现场",f:""},
+{k:"22:49:30",x:"经地下通道离开，不回原路",f:"shen"},
+{k:"22:52",x:"周雨在酒窖门口尖叫",f:"zhou"}
+];
+
+var TUT={
+title:"教程：一间没有名字的房间",
+sub:"这是一个独立的小沙盒：一间房、四个对象、四条线索、一次指认。它不进正片，也不会写进你的存档。",
+nodes:[
+ {i:"T-1",n:"门缝",a:"门下压着半张纸，边缘是撕的。上面只有两个字：“别开”。",c:"T1"},
+ {i:"T-2",n:"窗台",a:"窗台的灰被抹了一道，露出一小块干净的木。像有人用手背擦过。",c:"T2"},
+ {i:"T-3",n:"床底",a:"一只布鞋，左脚，鞋底沾着湿泥。另一只在门口，右脚。",c:"T3"},
+ {i:"T-4",n:"桌上",a:"一盏油灯，灯芯是新的。灯座底下压着一张收据，时间写着 21:47。",c:"T4"}
+],
+clues:[
+ {id:"T1",n:"写着“别开”的半张纸",to:"有人想阻止别人进这间房"},
+ {id:"T2",n:"窗台上的擦拭痕",to:"有人在这里擦掉过什么"},
+ {id:"T3",n:"一双沾泥的鞋，分在门内外",to:"有人走出去过，且很急"},
+ {id:"T4",n:"21:47 的收据",to:"最后的时间锚点"}
+],
+ask:{q:"谁最后离开这间房？",opts:["住在房里的人","从窗台进来的人","从门口走出去的人"]},
+ans:2,
+why:"鞋分在门内外、鞋底是湿泥、门缝被塞了纸条——三条都指向“走出去”，而擦痕只说明有人想藏东西。"
+};
+
+</script>
+<script>
+(function (root) {
+  "use strict";
+
+  var DG = root.WG || {};
+
+  /* ---------------- 基础工具（ES5） ---------------- */
+  function $(sel, el) { return (el || document).querySelector(sel); }
+  function esc(s) {
+    if (s === null || s === undefined) { return ""; }
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function keys(o) { var a = [], k; for (k in o) { if (has(o, k)) { a.push(k); } } return a; }
+  function count(o) { return keys(o).length; }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function idx(arr, id) {
+    var i;
+    for (i = 0; i < arr.length; i++) { if (arr[i].id === id || arr[i].i === id) { return i; } }
+    return -1;
+  }
+  function find(arr, id) { var i = idx(arr, id); return i < 0 ? null : arr[i]; }
+  function pad2(n) { return n < 10 ? "0" + n : "" + n; }
+  function nowISO() { return new Date().toISOString(); }
+
+  /* 速度倍率：?speed=10 时所有计时除以 10，用于验收 */
+  var SPEED = 1;
+  var Q = {};
+  (function () {
+    var qs = (root.location && root.location.search) ? root.location.search.replace(/^\?/, "") : "";
+    var parts = qs.split("&"), i, kv;
+    for (i = 0; i < parts.length; i++) {
+      if (!parts[i]) { continue; }
+      kv = parts[i].split("=");
+      Q[decodeURIComponent(kv[0])] = kv.length > 1 ? decodeURIComponent(kv[1]) : "";
+    }
+    var s = parseFloat(Q.speed);
+    if (s > 0) { SPEED = Math.max(0.25, Math.min(60, s)); }
+  })();
+
+  function dur(sec) { return Math.round((sec * 1000) / SPEED); }
+
+  /* 各段时长（秒），依据策划书 12.x 节奏表，总计约 92.5 分钟 */
+  var DUR = {
+    brief: 180, explore1: 840, meet1: 360, hall1: 90,
+    explore2: 840, meet2: 360, hall2: 90,
+    explore3: 840, meet3: 360, hall3: 90,
+    explore4: 720, final: 480, ending: 300
+  };
+
+  /* 稳定哈希：用于教程不改主存档的验收断言 */
+  function hashStr(s) {
+    var h = 5381, i;
+    for (i = 0; i < s.length; i++) { h = ((h << 5) + h + s.charCodeAt(i)) & 0x7fffffff; }
+    return h.toString(16);
+  }
+
+  /* 区域开放轮次（数据，UI 与机器人共用同一份，避免两处口径漂移） */
+  var AREA_ROUND = {
+    A1: 1, A2: 1, A3: 1, A4: 1, B1: 1, B2: 3, B3: 3, B4: 1,
+    C1: 1, C2: 1, C3: 1, C4: 2, D1: 1, D2: 1, D3: 2, D4: 3,
+    E1: 1, E2: 1, E3: 1, E4: 2
+  };
+
+  /* 环境门禁是全场共用状态：门开了对所有人开，因此机器人也读 st.flags。
+     返回空串表示可进，否则返回原因码，由 UI 翻成中文。 */
+  function areaLocked(st, id) {
+    var need = AREA_ROUND[id] || 1;
+    if (need > st.round) { return "round:" + need; }
+    if (id === "D1" && !st.flags.cellarKey) { return "cellarKey"; }
+    if (id === "B2" && !st.flags.attic) { return "attic"; }
+    /* 地下通道只有两个入口：储藏室后窗（C4-06）或庭院老井（E1-06）。
+       两条都摸不到，就真的进不去——这是路线规划的一部分。 */
+    if (id === "D3" && !(st.flags.backWindow || st.flags.well)) { return "noEntry"; }
+    /* 阁楼：数据表写"需手绘地图（B4-05）或爬梯"。爬梯没有对应节点，
+       按地图硬门禁，避免"到轮次就能进"的退化。 */
+    if (id === "D4" && !(st.flags.map || st.flags.ladder)) { return "needMap"; }
+    return "";
+  }
+
+  /* ---------------- 判定引擎（纯函数，可单测） ---------------- */
+  function hasClue(known, id) { return !!known && !!known[id]; }
+
+  function exprOK(known, expr) {
+    var ors = String(expr).split("|"), i;
+    for (i = 0; i < ors.length; i++) { if (hasClue(known, ors[i])) { return true; } }
+    return false;
+  }
+  /* 一组表达式需全部满足 */
+  function groupOK(known, grp) {
+    var i;
+    for (i = 0; i < grp.length; i++) { if (!exprOK(known, grp[i])) { return false; } }
+    return true;
+  }
+  /* 多条组任一成立即可（空数组＝不要求） */
+  function anyGroupOK(known, groups) {
+    var i;
+    if (!groups || !groups.length) { return true; }
+    for (i = 0; i < groups.length; i++) { if (groupOK(known, groups[i])) { return true; } }
+    return false;
+  }
+
+  /*
+   * judge(input) 纯函数：
+   *   known    团队已知线索 {C01:true,...}
+   *   diff     casual|standard|hard|nightmare
+   *   players  人数 6|7|8
+   *   accused  指认角色 id
+   *   stance   open|kill
+   *   submitted 已上墙线索 {C16:true,...}
+   *   traded   是否发生交易
+   *   pierBlocked 是否封锁码头
+   *   iq       质询记录 {shen:true,gu:true}
+   *   answeredDrug 终局是否答出“下药者不是击杀者”
+   */
+  function judge(input) {
+    var known = input.known || {};
+    var diff = input.diff || "standard";
+    var rule = RULES[diff] || RULES.standard;
+    if (diff === "standard" && input.players === 6) {
+      rule = RULE_6P_STANDARD;   /* 8.5：只有 6 人局整条替换；7 人局不替换 */
+    }
+
+    var kOK = anyGroupOK(known, rule.killer);
+    var mOK = anyGroupOK(known, rule.motive);
+    var oOK = anyGroupOK(known, rule.old);
+    var tOK = anyGroupOK(known, rule.time);
+
+    var needTime = diff === "nightmare";
+    var timeOK = needTime ? tOK : true;
+    var voiceOK = !needTime || hasClue(known, "S01");
+    var iq = input.iq || {};
+    var iqOK = !needTime || (!!iq.shen && !!iq.gu);
+    var drugOK = !needTime || !!input.answeredDrug;
+
+    var ok = kOK && mOK && oOK && timeOK && voiceOK && iqOK && drugOK;
+
+    var missing = [];
+    var i, g;
+    function missList(groups, tag) {
+      if (!groups || !groups.length) { return; }
+      var best = null, bi, cnt, bestCnt = -1;
+      for (bi = 0; bi < groups.length; bi++) {
+        cnt = 0;
+        for (i = 0; i < groups[bi].length; i++) {
+          if (exprOK(known, groups[bi][i])) { cnt++; }
+        }
+        if (cnt > bestCnt) { bestCnt = cnt; best = groups[bi]; }
+      }
+      if (!best) { return; }
+      for (i = 0; i < best.length; i++) {
+        if (!exprOK(known, best[i])) { missing.push({ tag: tag, want: best[i] }); }
+      }
+    }
+    missList(rule.killer, "凶手链");
+    missList(rule.motive, "动机链");
+    missList(rule.old, "旧案链");
+    missList(rule.time, "时间链");
+    if (!voiceOK) { missing.push({ tag: "声纹", want: "S01" }); }
+    if (!iqOK) { missing.push({ tag: "质询", want: "沈曼与顾维各一次" }); }
+    if (!drugOK) { missing.push({ tag: "终局问答", want: "下药者不是击杀者" }); }
+
+    /* 结局优先级：逃跑 > 交易 > 指认错误 > 判定 */
+    /* 弃权不是"没指错"，它是指认没有发生：结局应按"无人指认"处理（E3），
+       不能因为 accused 为空就溜进 ok && stance=open 的 E1。
+       界面写的是"弃权等于放弃指认"，判定必须和这句话一致。 */
+    var noAccuse = !input.accused;
+    var wrong = !!input.accused && input.accused !== "shen";
+    var sub = input.submitted || {};
+    var pierGone = !input.pierBlocked && !(sub.C12 && sub.C22);
+    var traded = !!input.traded;
+    var ending;
+
+    if (pierGone) {
+      ending = "E5";
+    } else if (traded && !(sub.C16 || sub.C20)) {
+      ending = "E4";
+    } else if (wrong) {
+      ending = "E3";
+    } else if (noAccuse) {
+      /* 无人指认：真凶离开，沉默照旧。 */
+      ending = "E3";
+    } else if (ok && input.stance === "open") {
+      ending = "E1";
+    } else if (ok && input.stance === "kill") {
+      ending = "E2";
+    } else {
+      ending = "E3";
+    }
+
+    /* 回执只列当前档位真正考核的条目：
+       休闲/标准档没有旧案链、时间链、声纹、质询、终局问答，
+       把它们硬塞成“成立”会让判定结果不可信。 */
+    var chains = { killer: kOK, motive: mOK };
+    if (rule.old && rule.old.length) { chains.old = oOK; }
+    if (needTime) {
+      chains.time = timeOK; chains.voice = voiceOK; chains.iq = iqOK; chains.drug = drugOK;
+    }
+
+    return {
+      ok: ok, ending: ending, missing: missing, noAccuse: noAccuse,
+      chains: chains,
+      ruleNote: rule.note
+    };
+  }
+
+  /* ---------------- 存档层（两个独立 IDB 库实现键空间隔离） ---------------- */
+  var DB_MAIN = "wghotel_main";
+  var DB_TUT = "wghotel_tutorial";
+
+  function openDB(name) {
+    return new Promise(function (resolve, reject) {
+      if (!root.indexedDB) { reject(new Error("no-idb")); return; }
+      var req = root.indexedDB.open(name, 1);
+      req.onupgradeneeded = function (e) {
+        var db = e.target.result;
+        if (!db.objectStoreNames.contains("kv")) { db.createObjectStore("kv"); }
+      };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error || new Error("idb-fail")); };
+    });
+  }
+
+  function idbGet(name, key) {
+    return openDB(name).then(function (db) {
+      return new Promise(function (resolve) {
+        var tx = db.transaction("kv", "readonly");
+        var r = tx.objectStore("kv").get(key);
+        r.onsuccess = function () { resolve(r.result || null); };
+        r.onerror = function () { resolve(null); };
+      });
+    }).catch(function () { return null; });
+  }
+
+  function idbPut(name, key, val) {
+    return openDB(name).then(function (db) {
+      return new Promise(function (resolve) {
+        var tx = db.transaction("kv", "readwrite");
+        tx.objectStore("kv").put(val, key);
+        tx.oncomplete = function () { resolve(true); };
+        tx.onerror = function () { resolve(false); };
+      });
+    }).catch(function () { return false; });
+  }
+
+  function saveMain(st) { return idbPut(DB_MAIN, "current", st); }
+  function loadMain() { return idbGet(DB_MAIN, "current"); }
+  function saveTut(st) { return idbPut(DB_TUT, "current", st); }
+  function loadTut() { return idbGet(DB_TUT, "current"); }
+
+  /* ---------------- 局面状态 ---------------- */
+  function newState(opt) {
+    opt = opt || {};
+    var players = opt.players || 8;
+    var myRole = opt.role || "lin";
+    var diff = opt.diff || "casual";
+    var bots = opt.bots === undefined ? 0 : opt.bots;
+
+    var drop = [];
+    if (players === 6) { drop = ["xu", "luo"]; }
+    else if (players === 7) { drop = ["luo"]; }
+
+    var pool = [], i, r;
+    for (i = 0; i < ROLES.length; i++) {
+      r = ROLES[i];
+      if (drop.indexOf(r.id) < 0) { pool.push(r); }
+    }
+    if (!find(pool, myRole)) { myRole = "chen"; }
+
+    var seats = [];
+    seats.push({ id: "p0", role: myRole, name: "你", bot: false, online: true });
+    var others = [], j;
+    for (j = 0; j < pool.length; j++) {
+      if (pool[j].id !== myRole) { others.push(pool[j]); }
+    }
+    for (j = 0; j < others.length; j++) {
+      seats.push({
+        id: "p" + (j + 1), role: others[j].id,
+        name: others[j].name + "（AI）", bot: true, online: true
+      });
+    }
+
+    var st = {
+      version: VERSION,
+      sessionId: "s" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36),
+      players: players, diff: diff, myRole: myRole, bots: bots,
+      seats: seats,
+      phase: "brief", round: 0,
+      ap: AP_PER_ROUND, apMax: AP_PER_ROUND,
+      pos: "A1",
+      known: {}, held: {}, wall: {}, submitted: {}, pub: {}, given: {},
+      done: {}, flags: {}, log: [],
+      traded: false, tradeWith: "", pierBlocked: false,
+      iq: {}, answeredDrug: false,
+      stance: "", accused: "",
+      started: nowISO(), endedAt: ""
+    };
+
+    /* 随身线索：依据 3.x 角色卡与 7.1 入口 */
+    if (myRole === "lin") { addClue(st, "C06", "随身"); }
+    if (myRole === "xu") { addClue(st, "C13", "随身"); addClue(st, "C15", "随身"); }
+    if (myRole === "luo") { addClue(st, "C14", "随身"); }
+
+    /* 8.5 人数缩减：退场角色的线索转环境，等价可得，五结局一条不减。
+       6 人局：许澄退场 → C13/C15 转为走廊手机与环境录音（C3-06 收音机 / C4-02 纸箱）；
+               罗敬川退场 → C14 移入 C4-03 保险柜第二层（C20 原本就在 C4-03，不需转换）。
+       7 人局：仅罗敬川退场 → C14 同上转移；保留 C13/C15/C23。 */
+    st.extra = {};
+    if (players === 6 || players === 7) {
+      /* C14 随公文包进保险柜第二层：C4-03 同时产出 C20 与 C14 */
+      st.extra["C4-03"] = ["C14"];
+    }
+    if (players === 6) {
+      /* C13/C15 转环境：员工宿舍收音机（C3-06）与环境录音线索 */
+      st.extra["C3-06"] = ["C13", "C15"];
+      /* 许澄不在，声纹线索 S01 仍由 B3-05 提供，六人局依旧可达噩梦档 */
+    }
+
+    logEv(st, "system", "game_start", "", "role=" + myRole + ";players=" + players);
+    return st;
+  }
+
+  function addClue(st, id, src) {
+    if (!id) { return false; }
+    if (st.known[id] && st.held[id]) { return false; }
+    st.known[id] = true;
+    st.held[id] = true;
+    st.held[id + "_src"] = src || "";
+    logEv(st, "me", "clue", id, "held");
+    return true;
+  }
+
+  /* 公开来源：这些来源意味着线索已经“摊在桌上”，而不只是“某个人持有”。
+     单机里 addClue 会同时写 known+held，所以一条线索被上墙时 st.known 早已为真；
+     若只在 addKnown 的幂等判断之后记 pub，就会永远记不上。
+     因此 pub 必须在幂等判断**之前**写。 */
+  var PUB_SRC = /^(wall|ai_wall|ai_say|public|push|submit)/;
+  function isPubSrc(src) { return PUB_SRC.test(String(src || "")); }
+
+  function addKnown(st, id, src) {
+    if (!id) { return false; }
+    if (isPubSrc(src)) {
+      if (!st.pub) { st.pub = {}; }
+      st.pub[id] = true;
+    }
+    if (st.known[id]) { return false; }
+    st.known[id] = true;
+    logEv(st, "system", "clue_known", id, src || "");
+    return true;
+  }
+
+  /* 「我持有」= held 里真正为真、且不是内部状态键（_src / _given）的条数 */
+  function heldCount(st) {
+    if (!st || !st.held) { return 0; }
+    var k, n = 0;
+    for (k in st.held) {
+      if (!Object.prototype.hasOwnProperty.call(st.held, k)) { continue; }
+      if (k.indexOf("_") >= 0) { continue; }
+      if (!st.held[k]) { continue; }
+      n++;
+    }
+    return n;
+  }
+
+  /* 事件日志字段固定：t、actor、action、target、result */
+  function logEv(st, actor, action, target, result) {
+    if (!st.log) { st.log = []; }
+    st.log.push({
+      t: (new Date()).getTime(),
+      actor: actor, action: action,
+      target: target || "", result: result || ""
+    });
+    if (st.log.length > 800) { st.log = st.log.slice(-800); }
+  }
+
+  /*
+   * 结算一个节点的搜证（真人与机器人共用，保证同一套规则）。
+   * 返回 {ok, why, got, node}；ok=false 时 why 为原因码，不改动任何状态。
+   */
+  /* 节点实际消耗：数据表里有 "1+1" 这种联动写法，parseInt 会读成 1，
+     把"两人合力"偷偷降成"一个人轻松开门"。这里按 + 求和。 */
+  function nodeCost(n) {
+    var raw = (n && typeof n === "object") ? n.ap : n;
+    var parts = String(raw === undefined || raw === null ? "1" : raw).split("+"), i, t = 0;
+    for (i = 0; i < parts.length; i++) {
+      var v = parseInt(parts[i], 10);
+      if (v > 0) { t += v; }
+    }
+    return t > 0 ? t : 1;
+  }
+
+  /* 稳定伪随机：同一局同一节点结果固定（可复现、可自测），不同局不同。
+     用本块内的 hashStr——hash2 在机器人模块里，引擎块看不到它。 */
+  function rollOK(st, id, pct) {
+    var s = hashStr(String(st.sessionId || "s") + "|" + id), h = 0, i;
+    for (i = 0; i < s.length; i++) { h = (h * 31 + parseInt(s.charAt(i), 16)) & 0x7fffffff; }
+    return (h % 100) < pct;
+  }
+
+  function searchNode(st, id, bud) {
+    var n = find(NODES, id);
+    if (!n) { return { ok: false, why: "no-node", got: [] }; }
+    /* 搜索进度按人计：机器人有自己的 done 表（bs.done），
+       不会把真人还能翻的节点提前锁死。物理门槛（flags）仍是全场共用。 */
+    var dmap = (bud && bud.done) ? bud.done : st.done;
+    if (dmap[id]) { return { ok: false, why: "done", got: [], node: n }; }
+    var cost = nodeCost(n);
+    /* bud 用于机器人独立行动点：真人与机器人共用同一套节点结算，只是各自扣账 */
+    var pool = bud || st;
+    if (pool.ap < cost) { return { ok: false, why: "no-ap", got: [], node: n }; }
+
+    /* 条件节点：按策划书 6.x 的实际前置判定（数据表没有 c4 字段） */
+    if (n.kind === "cond" && id === "D1-05" && !st.flags.map) {
+      return { ok: false, why: "need-map", got: [], node: n };
+    }
+    /* C4-03 保险柜：密码 0814 来自 B2-05（"他们锁了门"落款 2023-08-14）。
+       手里既没有 0814，也没有任何能推出密码的东西，就打不开——
+       之前这里是空语句还引用了不存在的 C27，等于第二轮白送。 */
+    if (n.kind === "cond" && id === "C4-03" &&
+        !(st.flags.code0814 || st.known.C17 || st.known.C19)) {
+      return { ok: false, why: "need-code", got: [], node: n };
+    }
+
+    /* 数据表里的 pct（A2-04 撬锁 70%）：失败照样扣点、不算搜过，
+       并且发出声响让全场知道有人在动那东西。同局同节点结果固定，可复现可自测。 */
+    /* D3-03 铁门是联动节点：策划书 6.x「两人同时 → 打开，单人尝试则提示一个人拉不动」。
+       单人局没有第二个人能搭手，硬性不可执行。 */
+    if (n.kind === "link" && id === "D3-03") {
+      return { ok: false, why: "need-two", got: [], node: n };
+    }
+
+    /* 301 反锁（数据表 B3 gate:"3"）：破门（B3-01）之前，房里其它东西都够不着。
+       门禁落在节点上而不是区域上——B3-01 就是那扇门，锁着也得能点。 */
+    if (n.ar === "B3" && id !== "B3-01" && !st.flags.doorB3) {
+      return { ok: false, why: "need-door", got: [], node: n };
+    }
+
+    if (n.pct && !rollOK(st, id, n.pct)) {
+      pool.ap -= cost;
+      DG.logEv(st, "system", "noise", id, "有人撬" + n.n + "，失手了");
+      return { ok: false, why: "noise", got: [], node: n, cost: cost };
+    }
+
+    pool.ap -= cost;
+    dmap[id] = true;
+    if (!bud) { st.done[id] = true; }
+
+    /* bud 存在 = 机器人代搜：节点照样消耗、门禁照样打开，但产出线索
+       只回给该席位自己的视图（由 03_bot.js 记入 bs.known），
+       不写 st.known / st.held。团队已知只能经上墙或系统推送产生（8.1 三态合并）。 */
+    var solo = !bud;
+    var got = [], i, cid;
+    for (i = 0; i < (n.c || []).length; i++) {
+      cid = n.c[i];
+      if (solo ? addClue(st, cid, id) : !st.known[cid]) { got.push(cid); }
+    }
+    /* 8.5 人数缩减的等价入口 */
+    var ex = (st.extra && st.extra[id]) || [];
+    for (i = 0; i < ex.length; i++) {
+      cid = ex[i];
+      if (solo ? addClue(st, cid, id) : !st.known[cid]) { got.push(cid); }
+    }
+    /* 特殊门槛：餐车钥匙 / 阁楼 / 地图 / 声纹（门禁是全场共用的物理状态） */
+    if (id === "A4-04") { st.flags.cellarKey = true; }
+    if (id === "D4-03" || id === "D4-04" || id === "D4-05") { st.flags.attic = true; }
+    if (id === "B4-05") { st.flags.map = true; }
+    /* 这两条是把"数据表写了、代码没接"的门禁真正接上 */
+    if (id === "B2-05") { st.flags.code0814 = true; }
+    if (id === "C4-06") { st.flags.backWindow = true; }
+    if (id === "E1-06") { st.flags.well = true; }
+    if (id === "B3-01") { st.flags.doorB3 = true; }
+    /* A1-05 拉闸：全场断电 30 秒。落地成"黑暗里多摸到一次机会"，
+       本身耗 1 点、返 2 点，净赚一点——这是它唯一值得被点的理由。 */
+    if (id === "A1-05" && solo) {
+      st.ap += 2;
+      DG.logEv(st, "system", "blackout", "A1", "全场断电 30 秒");
+    }
+    if (id === "B3-05") {
+      cid = "S01";
+      if (solo ? addClue(st, cid, id) : !st.known[cid]) { got.push(cid); }
+    }
+    return { ok: true, why: "", got: got, node: n, cost: cost, byBot: !solo };
+  }
+
+  function getS(k) { return DG.__state ? DG.__state[k] : undefined; }
+  function setS(k, v) { if (DG.__state) { DG.__state[k] = v; } }
+
+  DG.util = { $: $, esc: esc, has: has, keys: keys, count: count, clone: clone, idx: idx, find: find, pad2: pad2 };
+  DG.SPEED = SPEED; DG.Q = Q; DG.DUR = DUR; DG.dur = dur; DG.hashStr = hashStr;
+  DG.hasClue = hasClue; DG.exprOK = exprOK; DG.groupOK = groupOK; DG.anyGroupOK = anyGroupOK;
+  DG.judge = judge;
+  DG.newState = newState; DG.addClue = addClue; DG.addKnown = addKnown; DG.logEv = logEv;
+  DG.isPubSrc = isPubSrc; DG.heldCount = heldCount;
+  DG.AREA_ROUND = AREA_ROUND; DG.areaLocked = areaLocked; DG.searchNode = searchNode;
+  /* 成本与概率必须导出：UI 层要用同一套口径（"1+1" 折 2 点、撬锁 70%），
+     否则界面显示 1 点、结算扣 2 点。 */
+  DG.nodeCost = nodeCost; DG.rollOK = rollOK;
+  DG.save = { main: saveMain, loadMain: loadMain, tut: saveTut, loadTut: loadTut };
+  DG.getS = getS; DG.setS = setS;
+  /* ---------------- 阶段表（唯一来源） ----------------
+     联机层（房主权威）与单机 UI 必须共用同一张表，否则两边对"下一段是什么"
+     的判断会漂移。表放在引擎里，UI 侧改成引用 root.WG.PHASES。 */
+  var PHASES = [
+    { k: "brief", n: "开场", sec: 180, v: "brief", round: 0 },
+    { k: "explore1", n: "探索一", sec: 840, v: "explore", round: 1 },
+    { k: "meet1", n: "会议一", sec: 360, v: "meet", round: 1 },
+    { k: "hall1", n: "走廊", sec: 90, v: "hall", round: 1 },
+    { k: "explore2", n: "探索二", sec: 840, v: "explore", round: 2 },
+    { k: "meet2", n: "会议二", sec: 360, v: "meet", round: 2 },
+    { k: "hall2", n: "走廊", sec: 90, v: "hall", round: 2 },
+    { k: "explore3", n: "探索三", sec: 840, v: "explore", round: 3 },
+    { k: "meet3", n: "会议三", sec: 360, v: "meet", round: 3 },
+    { k: "hall3", n: "走廊", sec: 90, v: "hall", round: 3 },
+    { k: "explore4", n: "探索四", sec: 720, v: "explore", round: 4 },
+    { k: "final", n: "终局", sec: 480, v: "final", round: 4 },
+    { k: "ending", n: "结局", sec: 300, v: "ending", round: 4 }
+  ];
+
+  DG.AP = AP_PER_ROUND;
+  /* 每场会议 AI 席位上墙条数上限：3 场 × 2 条 = 6 条，
+     团队已知大致落在 10–14 / 24，"找不到"才重新变成压力。 */
+  DG.WALL_CAP = 2;
+
+  /* 联机层需要的数据出口。ROLES/CLUES/NODES/AREAS/PUSHES 本是各脚本块的
+     顶层 var（浏览器全局，但不是 WG 成员），这里显式挂到 WG 上，
+     让联机层只依赖一个入口，不去猜全局变量名。 */
+  DG.ROLES = ROLES; DG.CLUES = CLUES; DG.NODES = NODES;
+  DG.AREAS = AREAS; DG.PUSHES = PUSHES; DG.PHASES = PHASES;
+  DG.ENDINGS = ENDINGS; DG.LEVELS = LEVELS; DG.RULES = RULES;
+  DG.RULE_6P_STANDARD = RULE_6P_STANDARD;
+
+  /* 门禁文案与线索查表：单机与联机必须同一套说法 */
+  DG.findClue = function (id) { return find(CLUES, id); };
+  DG.lockText = function (why) {
+    why = String(why || "");
+    if (why.indexOf("round:") === 0) { return "第 " + why.slice(6) + " 轮才开放"; }
+    if (why === "cellarKey") { return "铁门锁着：需要餐车夹层里的钥匙"; }
+    if (why === "attic") { return "封条未开：只能从阁楼天窗下来"; }
+    if (why === "noEntry") { return "没有入口：得先找到后窗或老井"; }
+    if (why === "needMap") { return "找不到上去的路：需要那张手绘地图"; }
+    return "进不去";
+  };
+  DG.phaseMeta = function (k) {
+    var i;
+    for (i = 0; i < PHASES.length; i++) { if (PHASES[i].k === k) { return PHASES[i]; } }
+    return PHASES[0];
+  };
+  DG.__state = null;
+
+  root.WG = DG;
+})(window);
+
+</script>
+<script>
+/* 补位机器人：L1 应答 / L2 搜证（默认） / L3 推理（须显式开启）
+   设计约束（指令词 9.x）：
+   - 机器人只读自己的视图，不做全知推理：只知道自己翻到的线索。
+   - 每人每轮 5 点行动点，与真人共用同一套节点结算（WG.searchNode）。
+   - 会议外不主动发言；不代替真人投票；不碰 accused / stance。
+   - 决策延迟 1–3 秒：先出"本轮打算翻哪些"，再由 UI 按延迟逐条执行，
+     机器人动作与真人操作交错发生，不整块抢占。
+   - 八条行为禁令由 audit() 逐条断言，供 selftest 与 E2E 使用。 */
+(function (root) {
+  "use strict";
+
+  var DG = root.WG || {};
+  var LV_DEFAULT = 2;
+
+  function roleOf(id) {
+    var i;
+    for (i = 0; i < ROLES.length; i++) { if (ROLES[i].id === id) { return ROLES[i]; } }
+    return null;
+  }
+
+  /* S01 是声纹归属线索：由 B3-05 直出，不占 24 条常规线索表，
+     但它是噩梦档硬门槛，属于"数据表存在的 ID"，审计必须放行。 */
+  var EXTRA_CLUE = { S01: { id: "S01", n: "声纹比对样本", to: "许澄" } };
+
+  function clueOf(id) {
+    var i;
+    for (i = 0; i < CLUES.length; i++) { if (CLUES[i].id === id) { return CLUES[i]; } }
+    if (EXTRA_CLUE[id]) { return EXTRA_CLUE[id]; }
+    return null;
+  }
+
+  /* 角色 crack 字段里的「区号-序号」就是他自己的破绽点。
+     机器人优先翻自己的破绽点，这是"读自己的视图"，不是全知。 */
+  function crackNodes(roleId) {
+    var i, r = roleOf(roleId), out = [], m;
+    if (!r || !r.crack) { return out; }
+    m = String(r.crack).match(/[A-E]\d-\d\d/g);
+    if (!m) { return out; }
+    for (i = 0; i < m.length; i++) { out.push(m[i]); }
+    return out;
+  }
+
+  /* 稳定散列：让"推哪条"可复现，不用 Math.random（判定不得靠随机） */
+  function hash2(str) {
+    var h = 2166136261, i;
+    for (i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = (h * 16777619) >>> 0;
+    }
+    return h >>> 0;
+  }
+
+  /* 角色随身线索（7.1 入口表：C06 林知夏 / C13+C15 许澄 / C14 罗敬川）。
+     单人模式下这些角色的扮演者是 AI，必须给 AI 同等的随身线索，
+     否则 8 人单人局里 C13、C14 从机制上就不存在，硬核/噩梦永远判不了。
+     退场角色的线索转移（8.5）由 newState 的 st.extra 负责，不在这里重复。 */
+  var CARRY = { lin: ["C06"], xu: ["C13", "C15"], luo: ["C14"] };
+
+  function init(st) {
+    st.botLv = st.botLv || LV_DEFAULT;
+    st.botState = st.botState || {};
+    st.botActions = st.botActions || [];
+    st.botQ = st.botQ || [];
+    var i;
+    for (i = 0; i < st.seats.length; i++) {
+      if (!st.seats[i].bot && st.seats[i].id !== "p0") { continue; }
+      if (!st.seats[i].bot) { continue; }
+      if (!st.botState[st.seats[i].id]) {
+        st.botState[st.seats[i].id] = {
+          ap: DG.AP, known: {}, done: {}, walls: 0, searched: 0,
+          says: 0, lastDeflect: "", plan: []
+        };
+        /* 随身线索：扮演该角色的 AI 开局即持有，与真人新局待遇一致 */
+        var car = CARRY[st.seats[i].role] || [];
+        for (var ci = 0; ci < car.length; ci++) {
+          st.botState[st.seats[i].id].known[car[ci]] = true;
+        }
+      }
+    }
+    return st.botState;
+  }
+
+  /*
+   * 出一轮的搜证计划（不立刻执行）。
+   * 优先级：自己角色的破绽点 > 本轮新开放区域 > 其余未搜节点。
+   * L1 不搜证；L2/L3 每人每轮 5 点。
+   */
+  function planRound(st, round) {
+    init(st);
+    var lv = st.botLv || LV_DEFAULT;
+    var out = [], i, j, s, bs, cand, pri;
+    for (i = 0; i < st.seats.length; i++) {
+      s = st.seats[i];
+      if (!s.bot) { continue; }
+      bs = st.botState[s.id];
+      bs.ap = DG.AP;
+      bs.plan = [];
+      if (lv <= 1) { continue; }
+
+      pri = crackNodes(s.role);
+      cand = [];
+      for (j = 0; j < NODES.length; j++) {
+        var n = NODES[j];
+        if (bs.done[n.i] || st.done[n.i]) { continue; }
+        if (DG.areaLocked(st, n.ar)) { continue; }
+        /* 单人局执行不了的节点不进计划：联动（要两人同时）和
+           拿不到密码的保险柜，排进去只会白白扣点后失败。 */
+        if (n.kind === "link") { continue; }
+        if (n.i === "C4-03" && !(st.flags.code0814 || st.known.C17 || st.known.C19)) { continue; }
+        var cost = DG.nodeCost(n);
+        if (cost > DG.AP) { continue; }
+        var p = 2;
+        if (pri.indexOf(n.i) >= 0) { p = 0; }
+        else if ((DG.AREA_ROUND[n.ar] || 1) === round) { p = 1; }
+        cand.push({ id: n.i, p: p, ar: n.ar, cost: cost });
+      }
+      /* 巡场分区：把 20 个区按固定顺序切给各 AI 席位（seatIdx % botCount），
+         保证没有哪块区域整局没人去——这仍然是"各自逛各自那片"，
+         不是全知：他们只知道自己翻到的东西。 */
+      cand.sort(function (a, b) { return a.id < b.id ? -1 : 1; });
+      var seen = {}, order = [], t;
+      for (j = 0; j < cand.length; j++) {
+        if (!seen[cand[j].ar]) { seen[cand[j].ar] = 1; order.push(cand[j].ar); }
+      }
+      order.sort();
+      var nB = 0, myIdx = -1;
+      for (j = 0; j < st.seats.length; j++) {
+        if (!st.seats[j].bot) { continue; }
+        if (st.seats[j].id === s.id) { myIdx = nB; }
+        nB++;
+      }
+      var mine = {};
+      for (j = 0; j < order.length; j++) {
+        if (nB > 0 && (j % nB) === myIdx) { mine[order[j]] = 1; }
+      }
+
+      cand.sort(function (a, b) {
+        if (a.p !== b.p) { return a.p - b.p; }
+        var am = mine[a.ar] ? 0 : 1, bm = mine[b.ar] ? 0 : 1;
+        if (am !== bm) { return am - bm; }
+        if (a.ar !== b.ar) { return a.ar < b.ar ? -1 : 1; }
+        return a.id < b.id ? -1 : 1;
+      });
+
+      var budget = DG.AP;
+      for (j = 0; j < cand.length && budget > 0; j++) {
+        if (cand[j].cost > budget) { continue; }
+        budget -= cand[j].cost;
+        bs.plan.push(cand[j].id);
+      }
+      if (bs.plan.length) {
+        out.push({ seat: s.id, role: s.role, ids: bs.plan.slice(0) });
+      }
+    }
+    return out;
+  }
+
+  /* 把计划摊平成一个逐步执行的队列，每步带 1–3 秒决策延迟 */
+  function queueRound(st, round) {
+    var plans = planRound(st, round), q = [], i, j, k = 0;
+    for (i = 0; i < plans.length; i++) {
+      for (j = 0; j < plans[i].ids.length; j++) {
+        k++;
+        q.push({
+          seat: plans[i].seat, role: plans[i].role, node: plans[i].ids[j],
+          delay: 1000 + (k * 431) % 2000
+        });
+      }
+    }
+    st.botQ = (st.botQ || []).concat(q);
+    return q.length;
+  }
+
+  /* 执行一步：真正扣机器人自己的行动点、真正翻节点 */
+  function step(st) {
+    init(st);
+    if (!st.botQ || !st.botQ.length) { return null; }
+    var it = st.botQ.shift();
+    var bs = st.botState[it.seat];
+    if (!bs) { return null; }
+    var res = DG.searchNode(st, it.node, bs);
+    if (!res.ok) {
+      if (res.why === "need-map" || res.why === "done") { return { skip: true, seat: it.seat }; }
+      return { skip: true, seat: it.seat };
+    }
+    bs.searched++;
+    var g;
+    for (g = 0; g < res.got.length; g++) { bs.known[res.got[g]] = true; }
+    DG.logEv(st, "ai:" + it.seat, "ai_search", it.node, (res.got || []).join("+"));
+    st.botActions.push({
+      seat: it.seat, round: st.round, node: it.node,
+      name: res.node ? res.node.n : it.node, got: res.got, delay: it.delay
+    });
+    return {
+      seat: it.seat, node: it.node, name: res.node ? res.node.n : it.node,
+      got: res.got || [], delay: it.delay
+    };
+  }
+
+  /* 会议：每个 AI 席位把自己手上一条「团队还不知道」的线索推上墙，每场至多 1 条 */
+  /* 会议：AI 席位把手上一条「团队还不知道」的线索推上墙。
+     重要：每场至多 WALL_CAP 条。之前是 7 个 AI 每场各推 1 条，三场 21 条，
+     几乎把 24 条线索全铺开，玩家搜证、上墙、藏牌整套设计全部变成装饰。
+     谁先站起来发言，由「席位+场次」的稳定散列决定：每局不同，刷新后不变。 */
+  function roundWall(st, round) {
+    init(st);
+    var out = [], i, k, s, bs, pick;
+    var willing = [];
+    for (i = 0; i < st.seats.length; i++) {
+      s = st.seats[i];
+      if (!s.bot) { continue; }
+      willing.push({ id: s.id, h: hash2("wall|" + s.id + "|" + round) });
+    }
+    willing.sort(function (a, b) { return a.h - b.h; });
+    for (var wi = 0; wi < willing.length; wi++) {
+      if (out.length >= DG.WALL_CAP) { break; }
+      for (i = 0; i < st.seats.length; i++) {
+        s = st.seats[i];
+        if (s.id !== willing[wi].id) { continue; }
+        bs = st.botState[s.id];
+        pick = "";
+        var ks = [];
+        for (k in bs.known) {
+          if (!Object.prototype.hasOwnProperty.call(bs.known, k)) { continue; }
+          if (st.known[k]) { continue; }
+          if (!clueOf(k)) { continue; }
+          ks.push(k);
+        }
+        /* 选哪条上墙是这个席位自己的判断，不是全知：
+           用 席位ID+线索ID 的稳定散列打散，避免都推同一条低号线索，
+           也避免"先推 ID 最小"这种一眼假的机械行为。 */
+        ks.sort();
+        if (ks.length) {
+          var best = -1, bestH = -1, hh, q;
+          for (q = 0; q < ks.length; q++) {
+            hh = hash2(s.id + "|" + ks[q] + "|" + round);
+            if (hh > bestH) { bestH = hh; best = q; }
+          }
+          pick = ks[best];
+        }
+        if (!pick) { continue; }
+        DG.addKnown(st, pick, "ai_wall:" + s.id);
+        bs.walls++;
+        DG.logEv(st, "ai:" + s.id, "ai_wall", pick, "m" + round);
+        out.push({ seat: s.id, clue: pick });
+        break;
+      }
+    }
+    return out;
+  }
+  /* ---------------- 发言 ---------------- */
+  function ownClues(bs) {
+    var out = [], k;
+    for (k in bs.known) {
+      if (!Object.prototype.hasOwnProperty.call(bs.known, k)) { continue; }
+      if (!clueOf(k)) { continue; }
+      out.push(k);
+    }
+    out.sort();
+    return out;
+  }
+
+  function pickDeflect(r, bs) {
+    var d = (r && r.deflect && r.deflect.length) ? r.deflect : ["……", "你先说。"];
+    var i, cur;
+    for (i = 0; i < d.length; i++) {
+      cur = d[(i + ((bs.says || 0) % d.length)) % d.length];
+      if (cur !== bs.lastDeflect) { return cur; }
+    }
+    for (i = 0; i < d.length; i++) { if (d[i] !== bs.lastDeflect) { return d[i]; } }
+    return d[0];
+  }
+
+  /*
+   * L1：只答是/否与固定台词，不主动发言。
+   * L2：默认，可引用自己翻到的线索（不指认）。
+   * L3：熟手，会议三给出倾向，但不提交判定、不抢先指认。
+   */
+  function statement(st, seatId, round, refs) {
+    init(st);
+    var i, s = null, bs, r, lv = st.botLv || LV_DEFAULT, own, df;
+    for (i = 0; i < st.seats.length; i++) { if (st.seats[i].id === seatId) { s = st.seats[i]; } }
+    if (!s || !s.bot) { return ""; }
+    bs = st.botState[seatId];
+    if (!bs) { return "……"; }
+    r = roleOf(s.role);
+    bs.says = (bs.says || 0) + 1;
+    own = ownClues(bs);
+
+    if (lv <= 1) {
+      if (!r) { return "……"; }
+      return round === 1 ? r.lies.t1 : round === 2 ? r.lies.t2 : round === 3 ? r.lies.saw : r.lies.why;
+    }
+
+    /* 陈述只表态，不播报线索编号与名称：搜到的东西先是持有，
+       要公开就走自己的上墙逻辑；否则“每场限 1 条”的取舍形同虚设。 */
+    if (lv >= 3 && round === 3) {
+      var knife = (bs.known.C01 && (bs.known.C10 || bs.known.C09));
+      var why = bs.known.C05;
+      if (knife && why) {
+        return "我翻到的东西摆在一起只能指向一个人：沈曼。铜船锚和鞋印对得上，剪报是动机。" +
+          "我没提交指认，等你们先说完。";
+      }
+    }
+
+    /* 台词按 席位+轮次+难度+发言次数 取稳定散列，不用 Math.random：
+       同一局同一轮永远同一句，可复现；不同角色、不同档位则明显不同。 */
+    var says = (r && r.lies && r.lies.say && r.lies.say.length) ? r.lies.say : ["……"];
+    var pick = says[hash2(seatId + "|" + round + "|" + lv + "|" + bs.says) % says.length];
+    if (lv >= 3 && own.length >= 2) { pick += "有一样东西对不上时间，先不点名。"; }
+    return pick;
+  }
+
+  /* 公开发言里点到的线索编号（供 UI 计入团队已知：说了就全场听见） */
+  function pushRefs(refs, arr) {
+    if (!refs || !arr) { return; }
+    var i;
+    for (i = 0; i < arr.length; i++) { refs.push(arr[i]); }
+  }
+
+  /* ---------------- 八条禁令自检（V17） ---------------- */
+  var ENDING_WORDS = ["雾散", "钟停", "替罪", "修补", "水路"];
+  var ENDING_CODES = ["E1", "E2", "E3", "E4", "E5"];
+
+  function audit(st) {
+    init(st);
+    var bad = [], i, j, k, s, bs, line, ids, lv = st.botLv || LV_DEFAULT;
+    var before = {};
+    /* 审计发言前先冻结状态，避免审计本身污染 botState */
+    for (i = 0; i < st.seats.length; i++) {
+      if (st.seats[i].bot) { before[st.seats[i].id] = JSON.parse(JSON.stringify(st.botState[st.seats[i].id])); }
+    }
+
+    for (i = 0; i < st.seats.length; i++) {
+      s = st.seats[i];
+      if (!s.bot) { continue; }
+      bs = st.botState[s.id];
+      if (!bs) { bad.push("状态缺失 " + s.id); continue; }
+
+      /* 禁令 1：不得引用数据表中不存在的线索 ID */
+      for (k in bs.known) {
+        if (!Object.prototype.hasOwnProperty.call(bs.known, k)) { continue; }
+        if (!clueOf(k)) { bad.push("禁令1 凭空线索 " + s.id + ":" + k); }
+      }
+      for (j = 1; j <= 4; j++) {
+        line = String(statement(st, s.id, j));
+        ids = line.match(/\bC\d\d\b/g) || [];
+        /* 禁令 7：不得使用未被该席位解锁的线索作为发言依据 */
+        for (k = 0; k < ids.length; k++) {
+          if (!bs.known[ids[k]]) { bad.push("禁令7 未解锁引用 " + s.id + ":" + ids[k]); }
+          if (!clueOf(ids[k])) { bad.push("禁令1 凭空线索 " + s.id + ":" + ids[k]); }
+        }
+        /* 禁令 2：不得说出判定条件或结局名 */
+        for (k = 0; k < ENDING_WORDS.length; k++) {
+          if (line.indexOf(ENDING_WORDS[k]) >= 0) { bad.push("禁令2 泄底 " + s.id + ":" + ENDING_WORDS[k]); }
+        }
+        for (k = 0; k < ENDING_CODES.length; k++) {
+          if (line.indexOf(ENDING_CODES[k]) >= 0) { bad.push("禁令2 泄底 " + s.id + ":" + ENDING_CODES[k]); }
+        }
+        if (/\+\s*C\d\d/.test(line) || /判定条件|判定式/.test(line)) { bad.push("禁令2 判定式 " + s.id); }
+      }
+      /* 禁令 8：不得连续两次使用同一句回避话术 */
+      var r = roleOf(s.role);
+      if (r && r.deflect && r.deflect.length > 1) {
+        var prev = bs.lastDeflect;
+        if (prev && pickDeflect(r, bs) === prev) { bad.push("禁令8 重复回避 " + s.id); }
+      }
+    }
+    /* 还原状态，保证审计是只读的 */
+    for (i = 0; i < st.seats.length; i++) {
+      if (st.seats[i].bot && before[st.seats[i].id]) { st.botState[st.seats[i].id] = before[st.seats[i].id]; }
+    }
+
+    /* 禁令 4：不得伪造时间戳——AI 日志的 t 必须为数字且单调不减 */
+    var prevT = 0;
+    for (i = 0; i < st.log.length; i++) {
+      if (String(st.log[i].actor).indexOf("ai:") !== 0) { continue; }
+      if (typeof st.log[i].t !== "number") { bad.push("禁令4 时间戳类型 " + st.log[i].actor); }
+      else if (st.log[i].t < prevT) { bad.push("禁令4 时间戳倒流 " + st.log[i].actor); }
+      prevT = st.log[i].t || prevT;
+    }
+    /* 禁令 5：不得在会议之外主动发言 */
+    for (i = 0; i < st.log.length; i++) {
+      if (st.log[i].action !== "ai_say") { continue; }
+      if (String(st.log[i].target).indexOf("m") !== 0) { bad.push("禁令5 会外发言"); }
+    }
+    /* 禁令 6：不得代替真人投票 */
+    if (st.accused && st.accusedBy === "ai") { bad.push("禁令6 代投"); }
+    if (st.stance && st.stanceBy === "ai") { bad.push("禁令6 代立场"); }
+
+    if (lv < 1 || lv > 3) { bad.push("级别越界 " + lv); }
+    return bad;
+  }
+
+  DG.bots = {
+    init: init, planRound: planRound, queueRound: queueRound, step: step,
+    roundWall: roundWall, statement: statement, audit: audit,
+    crackNodes: crackNodes, roleOf: roleOf, clueOf: clueOf, LV_DEFAULT: LV_DEFAULT
+  };
+})(this);
+
+</script>
+<script>
+(function (root) {
+  "use strict";
+
+  var U = root.WG.util, $ = U.$, esc = U.esc, dur = root.WG.dur;
+  var S = null;
+  var view = "title";
+  var timer = null;
+  var left = 0;
+  var clockTick = null;
+  var lastEnd = null;
+  var botTimer = null;          /* 机器人搜证的串联定时器 */
+  var botDrainAt = 0;           /* 快进模式下的同步排空（?speed=） */
+
+  /* 区域开放轮次与门禁统一由引擎提供（WG.AREA_ROUND / WG.areaLocked），避免两处口径漂移 */
+  var AREA_ROUND = root.WG.AREA_ROUND;
+
+  /* 阶段表唯一来源在引擎（WG.PHASES）：单机与联机房主必须走同一张表，
+     否则"下一段是什么"两处判断会漂移。这里只取引用，不再本地复制一份。 */
+  var PHASES = root.WG.PHASES;
+
+  /* ---------------- 错误可见化，禁止静默白屏 ---------------- */
+  function fail(msg) {
+    var m = String(msg || "未知错误");
+    var e = $("#err");
+    if (e) { e.style.display = "block"; e.textContent = "出错了：" + m; }
+    var a = $("#app");
+    if (!a) { return; }
+    /* 无条件写入可读界面：只要 DOM 还在，任何一步抛错都不许留下
+       “正在加载…”或纯空白。用户至少要能看见原因和一个能点的按钮。 */
+    try {
+      a.innerHTML = '<div class="card warnc"><b class="bad">页面没能正常加载</b>' +
+        '<p class="sub">' + esc(m) + '</p>' +
+        '<p class="sub">对局存档不会因此丢失，可以继续上一局。</p>' +
+        '<div class="row"><button class="btn pri" data-a="reload">重新载入</button>' +
+        '<button class="btn" data-a="resume">继续上一局</button>' +
+        '<button class="btn gh" data-a="home">回到标题</button></div></div>';
+    } catch (e2) {
+      a.textContent = "页面没能正常加载：" + m;
+    }
+  }
+  root.onerror = function (m, s, l) { fail(m + " @" + l); return false; };
+  root.onunhandledrejection = function (ev) {
+    var r = ev && ev.reason;
+    fail("异步错误：" + (r && r.message ? r.message : String(r || "")));
+  };
+
+  function phaseMeta(k) {
+    var i;
+    for (i = 0; i < PHASES.length; i++) { if (PHASES[i].k === k) { return PHASES[i]; } }
+    return PHASES[0];
+  }
+  function curRound() { return phaseMeta(S.phase).round; }
+
+  /* ---------------- 计时 ---------------- */
+  function stopTimer() {
+    if (timer) { clearInterval(timer); timer = null; }
+    if (clockTick) { clearInterval(clockTick); clockTick = null; }
+  }
+  function startTimer() {
+    stopTimer();
+    var m = phaseMeta(S.phase);
+    left = dur(m.sec);
+    timer = setInterval(function () {
+      left -= 1000;
+      if (left <= 0) {
+        clearInterval(timer); timer = null;
+        left = 0;
+        paintClock();
+        advance();
+        return;
+      }
+      paintClock();
+    }, 1000);
+  }
+  function paintClock() {
+    var el = $("#clock");
+    if (!el) { return; }
+    var t = Math.max(0, Math.ceil(left / 1000));
+    el.textContent = U.pad2(Math.floor(t / 60)) + ":" + U.pad2(t % 60);
+  }
+
+  /* ---------------- 阶段推进 ---------------- */
+  function advance() {
+    var i, cur = 0;
+    for (i = 0; i < PHASES.length; i++) { if (PHASES[i].k === S.phase) { cur = i; } }
+    if (cur >= PHASES.length - 1) { return; }
+    var nx = PHASES[cur + 1];
+    S.phase = nx.k;
+    view = nx.v;                     /* 关键：视图必须跟着阶段走，否则画面停在上一步 */
+    if (nx.round && nx.round !== S.round) {
+      S.round = nx.round;
+      S.ap = root.WG.AP;
+      S.apMax = root.WG.AP;
+    }
+    /* 9.3 强制推送：进入会议即向全场推送，并把"推送的就是该线索内容"计入团队已知。
+       8.1 明确"持有 + 上墙 + 推知"三态合并为团队已知，推送是主线保险丝。 */
+    if (nx.v === "meet") {
+      var pi, pcur = null;
+      for (pi = 0; pi < PUSHES.length; pi++) {
+        if (PUSHES[pi].p === nx.round) { pcur = PUSHES[pi]; }
+      }
+      if (pcur) {
+        root.WG.logEv(S, "system", "push", "m" + nx.round, pcur.x);
+        if (pcur.c && !S.known[pcur.c]) {
+          root.WG.addKnown(S, pcur.c, "push");
+        }
+      }
+      stopBots();
+      S.botQ = [];
+      botsWall(nx.round);          /* AI 席位各上墙一条（团队才拿得到） */
+      meetSays(nx.round);          /* 本场 AI 陈述一次性生成并存档 */
+    }
+    if (nx.k !== "ending") {
+      root.WG.logEv(S, "system", "phase", nx.k, "");
+    }
+    if (nx.v === "explore") { queueBots(nx.round); }   /* 新一轮探索：AI 开始翻 */
+    persist();
+    if (nx.k === "ending") { stopTimer(); render(); return; }
+    startTimer();
+    render();
+  }
+
+  function persist() { if (S) { root.WG.save.main(S); } }
+
+  /* ---------------- 机器人驱动（指令词 9.x） ----------------
+     机器人与真人共用节点结算（WG.searchNode），但扣自己的行动点池、
+     记自己的已搜表；搜到的线索只进自己的视图，团队已知只能经上墙获得。
+     决策延迟 1–3 秒，逐步执行，与真人操作交错，不整块抢占。
+     ?speed 快进时（>=20）同步排空，避免"快进还要等 AI 想"。 */
+  function stopBots() {
+    if (botTimer) { clearTimeout(botTimer); botTimer = null; }
+  }
+  function pumpBots() {
+    if (!S || !root.WG.bots) { return; }
+    if (!S.botQ || !S.botQ.length) { return; }
+    if ((root.WG.SPEED || 1) >= 20) {
+      var n = 0;
+      while (S.botQ.length && n++ < 400) {
+        if (!root.WG.bots.step(S)) { break; }
+      }
+      S.botQ = [];
+      persist();
+      if (view === "explore" || view === "map" || view === "clues") { render(); }
+      return;
+    }
+    if (botTimer) { return; }
+    var d = Math.round(((S.botQ[0] && S.botQ[0].delay) || 1200) / (root.WG.SPEED || 1));
+    botTimer = setTimeout(function () {
+      botTimer = null;
+      if (!S) { return; }
+      root.WG.bots.step(S);
+      persist();
+      if (view === "explore" || view === "map") { render(); }
+      pumpBots();
+    }, Math.max(16, d));
+  }
+
+  /* 进入探索：给每个 AI 席位排一轮计划并入队 */
+  function queueBots(round) {
+    if (!S || !root.WG.bots) { return; }
+    stopBots();
+    S.botQ = [];
+    root.WG.bots.queueRound(S, round);
+    pumpBots();
+  }
+
+  /* 会议：AI 席位把手上一条团队未知的线索上墙（每场每人 1 条） */
+  function botsWall(round) {
+    if (!S || !root.WG.bots) { return; }
+    root.WG.bots.roundWall(S, round);
+  }
+
+  /* 会议：AI 陈述只算一次，缓存起来，反复 render 不会重复累加 */
+  function meetSays(round) {
+    if (!S || !root.WG.bots) { return {}; }
+    S.botSays = S.botSays || {};
+    var key = "m" + round;
+    if (S.botSays[key]) { return S.botSays[key]; }
+    var out = {}, i, s;
+    for (i = 0; i < S.seats.length; i++) {
+      s = S.seats[i];
+      if (!s.bot) { continue; }
+      var refs = [];
+      out[s.id] = root.WG.bots.statement(S, s.id, round, refs);
+      root.WG.logEv(S, "ai:" + s.id, "ai_say", key, String(out[s.id]).slice(0, 40));
+      /* 8.1 三态合并：在会上公开说出来的线索，全场都听见了 → 计入团队已知 */
+      var qi;
+      for (qi = 0; qi < refs.length; qi++) {
+        if (refs[qi] && !S.known[refs[qi]]) {
+          root.WG.addKnown(S, refs[qi], "ai_say:" + s.id);
+        }
+      }
+    }
+    S.botSays[key] = out;
+    return out;
+  }
+
+  /* ---------------- 区块渲染 ---------------- */
+  function seatBar() {
+    var h = "", i, s;
+    for (i = 0; i < S.seats.length; i++) {
+      s = S.seats[i];
+      h += '<span class="seat' + (s.id === "p0" ? " me" : "") + '">' + esc(s.name) +
+        (s.bot ? ' <span class="badge ai">BOT</span>' : "") + '</span>';
+    }
+    return h + '<span class="seat">' + esc(roleName(S.myRole)) + ' · 你</span>';
+  }
+  function roleName(id) {
+    var r = U.find(ROLES, id);
+    return r ? r.name : id;
+  }
+  function roleOf(id) {
+    var r = U.find(ROLES, id);
+    return r || null;
+  }
+
+  function apBar() {
+    var pct = S.apMax ? Math.round(S.ap / S.apMax * 100) : 0;
+    return '<div class="row"><span class="ap">行动点 ' + S.ap + ' / ' + S.apMax + '</span>' +
+      '<span class="hint">' + esc(phaseMeta(S.phase).n) + ' · 第 ' + curRound() + ' 轮</span></div>' +
+      '<div class="bar"><i style="width:' + pct + '%"></i></div>';
+  }
+
+  /* ---------------- 标题页 ---------------- */
+  function viewTitle() {
+    var h = '<div class="hero">';
+    h += '<h1>雾港旅馆</h1>';
+    h += '<div class="en">THE FOG HARBOUR INN</div>';
+    h += '<p>八个人被暴雨困在悬崖边的旅馆，</p>';
+    h += '<p>老板在断电的九十秒里被杀。</p>';
+    h += '<p class="dim" style="margin-top:14px">你们必须在警察到达前找出凶手，</p>';
+    h += '<p class="dim">而每个人都在把三年前的一桩旧事重新埋好。</p>';
+    h += '</div>';
+    h += '<div class="card"><div class="row" style="justify-content:center">' +
+      '<button class="btn pri" data-a="newgame">开始新局</button>' +
+      '<button class="btn" data-a="resume">继续上一局</button></div>' +
+      '<div class="row" style="justify-content:center;margin-top:6px">' +
+      '<button class="btn gh" data-a="tut">新手教程</button>' +
+      '<button class="btn gh" data-a="help">规则说明</button>' +
+      '<button class="btn gh" data-a="about">关于</button></div>' +
+      '<div class="row" style="justify-content:center;margin-top:6px">' +
+      '<button class="btn gh" data-a="net">局域网联机</button></div>' +
+      '<p class="hint" style="margin-top:12px">教程是独立沙盒，不会影响你的正片存档。' +
+      '建议第一次先跑教程，约 5 分钟。</p>' +
+      '<p class="hint">联机：房主开房拿到 6 位房间号，朋友在同一链接里输号即可进房，身份随机分配。' +
+      '找房间借一个公开中转转发握手信息，连上后对局数据在两台设备之间直连。' +
+      '单机模式则完全不产生任何网络请求。</p></div>';
+    return h;
+  }
+
+  /* ---------------- 设置页 ---------------- */
+  function viewSetup() {
+    var h = '<div class="card"><div class="hd"><h1>开局设置</h1></div>';
+    /* 6/7 人局会有角色退场。原来选了退场角色会被静默改成陈默，
+       玩家以为自己在演许澄，实际拿到的是陈默的卡。这里直接标明并禁用。 */
+    var su = window.__setup || { role: 'lin', players: 8, diff: 'casual', bots: 7, botLv: 2 };
+    var curPl = su.players || 8;
+    var curRole = su.role || 'lin';
+    var curDiff = su.diff || 'casual';
+    var curLv = parseInt(su.botLv, 10) || 2;
+    var dropIds = (curPl === 6) ? ["xu", "luo"] : (curPl === 7 ? ["luo"] : []);
+    h += '<div class="fl">你扮演的角色</div><select class="sel" data-f="role">';
+    var i;
+    for (i = 0; i < ROLES.length; i++) {
+      var gone = dropIds.indexOf(ROLES[i].id) >= 0;
+      h += '<option value="' + ROLES[i].id + '"' +
+        (ROLES[i].id === curRole ? " selected" : "") + (gone ? " disabled" : "") + ">" +
+        esc(ROLES[i].name + " · " + ROLES[i].job + " · " + ROLES[i].age + " 岁" +
+          (gone ? "（本人数局退场）" : "")) + "</option>";
+    }
+    h += "</select>";
+    if (dropIds.length) {
+      h += '<p class="hint">' + curPl + " 人局里 " +
+        esc(dropIds.map(function (x) { var r = U.find(ROLES, x); return r ? r.name : x; }).join("、")) +
+        " 不在场，不能选。</p>";
+    }
+
+    /* 区域数一律 20：6/7 人局改的是"哪些节点的内容被裁掉、哪几条线索转成环境线索"，
+       不是把区域关掉。原来写 18 区 / 14 区，和实际打开的地图对不上。 */
+    h += '<div class="fl">人数</div><select class="sel" data-f="players">';
+    h += '<option value="8"' + (curPl === 8 ? " selected" : "") + '>8 人 · 20 区全开 · 五结局全可用</option>';
+    h += '<option value="7"' + (curPl === 7 ? " selected" : "") + '>7 人 · 20 区 · 保留 C13/C15/C23</option>';
+    h += '<option value="6"' + (curPl === 6 ? " selected" : "") + '>6 人 · 20 区 · C14 移入保险柜</option>';
+    h += "</select>";
+
+    h += '<div class="fl">难度</div><select class="sel" data-f="diff">';
+    for (i = 0; i < LEVELS.length; i++) {
+      h += '<option value="' + LEVELS[i].k + '"' + (LEVELS[i].k === curDiff ? " selected" : "") + ">" +
+        esc(LEVELS[i].n + " · " + LEVELS[i].d) + "</option>";
+    }
+    h += "</select>";
+
+    /* AI 补位跟着人数走：选 6 人局却固定补 7 个，席位数就自相矛盾了 */
+    var pl = (window.__setup && window.__setup.players) || 8;
+    var nb = pl - 1;
+    h += '<div class="fl">AI 补位</div><select class="sel" data-f="bots">';
+    h += '<option value="' + nb + '" selected>' + nb + " 个 · 单人补齐 " + pl + " 人局</option>";
+    h += "</select>";
+
+    h += '<div class="fl">AI 能力</div><select class="sel" data-f="botLv">';
+    h += '<option value="1"' + (curLv === 1 ? " selected" : "") + '>L1 应答 · 只答是/否，不自己搜证</option>';
+    h += '<option value="2"' + (curLv === 2 ? " selected" : "") + '>L2 搜证 · 默认，会翻节点并在会上出示</option>';
+    h += '<option value="3"' + (curLv === 3 ? " selected" : "") + '>L3 推理 · 熟手，会议三会给出倾向（不指认）</option>';
+    h += "</select>";
+
+    h += '<p class="hint">其余 ' + nb + ' 个席位由 AI 补位（头像常驻 BOT 角标、发言标 AI），' +
+      '胜负只统计真人。AI 只读自己的视图，不做全知推理。</p>';
+    h += '<div class="row" style="margin-top:10px"><button class="btn pri" data-a="start">进入旅馆</button>' +
+      '<button class="btn gh" data-a="home">返回</button></div></div>';
+    return h;
+  }
+
+  /* ---------------- 开场 ---------------- */
+  function viewBrief() {
+    if (!S) { return viewTitle(); }
+    var r = roleOf(S.myRole);
+    var h = '<div class="card"><div class="hd"><h1>你的角色卡</h1>' +
+      '<span class="hint">' + esc(phaseMeta(S.phase).n) + '</span></div>';
+    h += '<div class="row">' + seatBar() + '</div>';
+    if (!r) { return h + "</div>"; }
+    h += '<p class="an">' + esc(r.name) + ' · ' + esc(r.job) + ' · ' + esc(r.age) + ' 岁</p>';
+    h += '<p class="sub">' + esc(r.pub) + "</p>";
+    h += '<p class="fl">真实过去</p><p class="sub">' + esc(r.past) + "</p>";
+    h += '<p class="fl">当晚说不出口的那一段</p><p class="sub">' + esc(r.blank) + "</p>";
+    h += '<p class="fl">秘密</p><p class="sub">' + esc(r.secret) + "</p>";
+    h += '<p class="fl">私人目标</p><p class="sub">' + esc(r.goal) + "</p>";
+    h += '<p class="fl">你对外的说法</p><p class="quote">' + esc(r.lie) + "</p>";
+    h += '<p class="fl">你的定位</p><p class="sub">' + esc(r.act) + "</p>";
+    h += "</div>";
+
+    h += '<div class="card"><div class="hd"><h1>怎么玩</h1></div>' +
+      '<p class="sub">每人每轮 5 点行动点，不累积、不转赠。120 个对象一共要 125 点，' +
+      '八个人合计 160 点——点数够，但轮次和上墙名额不够，取舍才是压力所在。</p>' +
+      '<p class="sub">搜到的东西先是“持有”，只有你自己看得见；在会议上“上墙”才会变成全场已知。' +
+      '判定只看团队已知，所以藏得太久也会输。</p>' +
+      '<div class="row" style="margin-top:10px"><button class="btn pri" data-a="go">开始探索</button></div></div>';
+    return h;
+  }
+
+  /* ---------------- 探索 ---------------- */
+  function areaOpen(a) {
+    var why = root.WG.areaLocked(S, a.id);
+    if (!why) { return ""; }
+    if (why.indexOf("round:") === 0) { return "第 " + why.slice(6) + " 轮才开放"; }
+    if (why === "cellarKey") { return "铁门锁着：需要餐车夹层里的钥匙"; }
+    if (why === "attic") { return "封条未开：只能从阁楼天窗下来"; }
+    if (why === "noEntry") { return "没有入口：得先找到后窗或老井"; }
+    if (why === "needMap") { return "找不到上去的路：需要那张手绘地图"; }
+    if (why === "need-code") { return "保险柜锁着：需要 0814 这组密码"; }
+    if (why === "need-two") { return "一个人拉不动：得再找一个在场的人"; }
+    if (why === "need-door") { return "301 反锁着：得先破门（B3-01）"; }
+    return "进不去";
+  }
+
+  function viewExplore() {
+    var i, a, nodes, j, n, h = "";
+    /* 状态栏与"切换区域"一起吸顶：搜索十几分钟时，行动点和出口都不能滚走 */
+    h += '<div class="sticky">' + apBar();
+    h += '<div class="row"><span class="hint">当前位置：' + esc(areaName(S.pos)) + "</span>" +
+      '<button class="btn gh" data-a="map">切换区域</button></div></div>';
+
+    var cur = U.find(AREAS, S.pos);
+    if (cur) {
+      h += '<div class="card"><div class="hd"><h1>' + esc(cur.n) + "</h1>" +
+        '<span class="hint">' + esc(cur.zone) + " 区</span></div>";
+      h += '<p class="sub">气味：' + esc(cur.smell) + "　声音：" + esc(cur.snd) + "</p>";
+      h += '<p class="sub">温度：' + esc(cur.tmp) + "</p>";
+      if (cur.req) { h += '<p class="hint">门槛：' + esc(cur.req) + "</p>"; }
+      h += "</div>";
+    }
+
+    h += '<div class="card"><div class="hd"><h1>可交互对象</h1>' +
+      '<span class="hint">' + esc(cur ? cur.n : "") + "</span></div>";
+    nodes = [];
+    for (i = 0; i < NODES.length; i++) { if (NODES[i].ar === S.pos) { nodes.push(NODES[i]); } }
+    if (!nodes.length) { h += '<p class="sub">这里没有可交互的对象。</p>'; }
+    for (j = 0; j < nodes.length; j++) {
+      n = nodes[j];
+      var done = !!S.done[n.i];
+      var cost = root.WG.nodeCost(n);
+      var dis = done || S.ap < cost;
+      h += '<div class="node' + (done ? " done" : "") + '">';
+      h += '<div class="t">' + esc(n.n) + '<span class="tag">' + esc(n.t) + "</span></div>";
+      h += '<div class="x">' + esc(firstLine(n.a)) + "</div>";
+      var label = done ? "已查看" : (cost + " AP 查看");
+      h += '<div class="row" style="margin-top:6px"><button class="btn' +
+        (done ? " gh" : "") + (dis ? " dis" : "") + '" data-a="node" data-i="' + n.i +
+        '"' + (dis ? " disabled" : "") + ">" + label + "</button></div>";
+      h += "</div>";
+    }
+    h += "</div>";
+
+    /* 会议三专用：码头封锁 */
+    h += '<div class="card foot"><div class="row">' +
+      '<button class="btn" data-a="clues">团队已知（' + teamKnownCount() + '/24）</button>' +
+      '<button class="btn gh" data-a="log">事件记录</button>' +
+      '<button class="btn gh" data-a="skip">结束本轮</button></div></div>';
+    return h;
+  }
+
+  function firstLine(s) {
+    if (!s) { return ""; }
+    var p = String(s).split("；");
+    return p[0].length > 46 ? p[0].slice(0, 46) + "…" : p[0];
+  }
+  function areaName(id) { var a = U.find(AREAS, id); return a ? a.n : id; }
+  function seatName(sid) {
+    var i;
+    for (i = 0; i < S.seats.length; i++) {
+      if (S.seats[i].id === sid) { return S.seats[i].name; }
+    }
+    return sid;
+  }
+
+  function viewMap() {
+    var h = '<div class="card"><div class="hd"><h1>区域</h1>' +
+      '<span class="hint">第 ' + S.round + " 轮</span></div>";
+    var zones = { A: "A 公共区", B: "B 住宿区", C: "C 后勤区", D: "D 地下与内部", E: "E 室外区" };
+    var z, i, a, lock;
+    var zk = ["A", "B", "C", "D", "E"];
+    for (i = 0; i < zk.length; i++) {
+      z = zk[i];
+      h += '<p class="fl">' + zones[z] + "</p>";
+      for (var j = 0; j < AREAS.length; j++) {
+        a = AREAS[j];
+        if (a.zone !== z) { continue; }
+        lock = areaOpen(a);
+        h += '<div class="area' + (lock ? " lock" : "") + (a.id === S.pos ? " on" : "") + '">';
+        h += '<div class="row" style="justify-content:space-between">' +
+          '<span class="an">' + esc(a.n) + "</span>" +
+          (lock ? '<span class="hint bad">' + esc(lock) + "</span>"
+            : '<button class="btn gh" data-a="go2" data-i="' + a.id + '">前往</button>') +
+          "</div></div>";
+      }
+    }
+    h += '<div class="row" style="margin-top:8px"><button class="btn" data-a="back">返回</button></div></div>';
+    return h;
+  }
+
+  /* ---------------- 搜证 ---------------- */
+  function doNode(id) {
+    var n = U.find(NODES, id);
+    if (!n || S.done[id]) { return; }
+    var cost = root.WG.nodeCost(n);
+    if (S.ap < cost) { toast("行动点不够了"); return; }
+
+    /* 条件节点：按策划书 6.x 的实际前置判定（"1+1" 这类联动成本由 nodeCost 求和） */
+    if (n.kind === "cond" && id === "D1-05" && !S.flags.map) {
+      toast("还差点什么：得先找到那张地图"); return;
+    }
+    /* 节点结算统一走引擎（WG.searchNode），真人与机器人同一套规则 */
+    var r = root.WG.searchNode(S, id);
+    if (!r.ok) {
+      if (r.why === "need-map") { toast("还差点什么：得先找到那张地图"); return; }
+      if (r.why === "no-ap") { toast("行动点不够了"); return; }
+      if (r.why === "need-code") { toast("保险柜锁着：需要 0814 这组密码"); return; }
+      if (r.why === "need-two") { toast("一个人拉不动：得再找一个在场的人"); return; }
+      if (r.why === "noise") { toast("失手了，动静传了出去"); return; }
+      if (r.why === "need-door") { toast("301 反锁着：得先破门"); return; }
+      return;
+    }
+    root.WG.logEv(S, "me", "search", id, n.n);
+
+    var got = r.got || [], i;
+
+    persist();
+    render();
+
+    var box = '<div class="hd"><h1>' + esc(n.n) + "</h1>" +
+      '<span class="hint">' + esc(n.t) + "</span></div>";
+    box += '<div class="x" style="white-space:pre-wrap;font-size:13.5px">' + esc(n.a) + "</div>";
+    if (n.note) { box += '<p class="hint">' + esc(n.note) + "</p>"; }
+    if (got.length) {
+      box += '<p class="fl">得到线索</p>';
+      for (i = 0; i < got.length; i++) {
+        var c = U.find(CLUES, got[i]);
+        box += '<p class="sub">· <b>' + esc(got[i]) + "</b> " + esc(c ? c.n : "") + "</p>";
+      }
+    } else {
+      box += '<p class="hint">没有产出线索，但你知道了一些事。</p>';
+    }
+    showSheet(box, [["知道了", "closeMask"]]);
+  }
+
+  /* ---------------- 会议 ---------------- */
+  /* 一条线索是否已经全场可见：看引擎记的 pub，也看本地墙位记录
+     （旧存档没有 pub 字段，得靠 S.wall 兜底认出来）。 */
+  function isPub(cid) {
+    if (!S || !cid) { return false; }
+    if (S.pub && S.pub[cid]) { return true; }
+    var k;
+    for (k in S.wall) {
+      if (!Object.prototype.hasOwnProperty.call(S.wall, k)) { continue; }
+      if (S.wall[k] === cid) { return true; }
+    }
+    return false;
+  }
+
+  function viewMeet() {
+    var r = curRound(), i;
+    var says = meetSays(r);           /* 只生成一次，重绘不重复累加 */
+    var h = '<div class="card"><div class="hd"><h1>' + esc(phaseMeta(S.phase).n) + "</h1>" +
+      '<span class="clock" id="clock">--:--</span></div>';
+    h += '<div class="row">' + seatBar() + "</div></div>";
+
+    var push = null;
+    for (i = 0; i < PUSHES.length; i++) { if (PUSHES[i].p === r) { push = PUSHES[i]; } }
+    if (push) {
+      h += '<div class="card warnc"><div class="hd"><h1>系统推送</h1>' +
+        '<span class="hint">强制</span></div>';
+      h += '<p class="sub" style="font-size:14px;color:#e6cfc2">' + esc(push.x) + "</p>";
+      if (push.c) { h += '<p class="hint">据此可直接计入团队已知：' + esc(push.c) + "</p>"; }
+      h += "</div>";
+    }
+
+    /* 码头是会议三唯一的必做动作，结局优先级里 pierGone 排第一。
+       它原来待在 7 段陈述 + 上墙 + 质询之后，要滑三屏才看见——
+       指认对了却因为没点它被判 E5，是纯 UI 责任。提到最前当红色待办。 */
+    if (r === 3 && !S.pierBlocked) {
+      h += '<div class="card warnc"><div class="hd"><h1>⚠ 会议三必做：封锁码头</h1>' +
+        '<span class="hint">本场结束前</span></div>';
+      h += '<p class="sub">不封锁码头，也没人把 C12 与 C22 一起提交，' +
+        '会议三之后就没人能拦住那条船——这一项优先于你的指认结果。</p>' +
+        '<div class="row"><button class="btn pri" data-a="pier">封锁码头</button>';
+      if (S.known.C12 && S.known.C22 && !(S.submitted.C12 && S.submitted.C22)) {
+        h += '<button class="btn gh" data-a="ships">提交 C12 + C22</button>';
+      }
+      h += '</div></div>';
+    }
+
+    h += '<div class="card"><div class="hd"><h1>陈述</h1><span class="hint">各 30 秒</span></div>';
+    for (i = 0; i < S.seats.length; i++) {
+      var s = S.seats[i];
+      var who = roleOf(s.role);
+      var line;
+      if (s.id === "p0") {
+        line = who ? who.lie : "（你）";
+      } else {
+        line = says[s.id] || botStatement(s.role, r);
+      }
+      h += '<div style="margin-bottom:8px"><span class="seat' + (s.id === "p0" ? " me" : "") + '">' +
+        esc(s.name) + (s.bot ? ' <span class="badge ai">AI</span>' : "") + "</span>";
+      h += '<p class="sub" style="margin:2px 0 0">' + esc(line) + "</p></div>";
+    }
+    h += "</div>";
+
+    /* 上墙 */
+    /* 已全场可见的线索不再是私有筹码，不能再占本场唯一的上墙名额 */
+    var heldIds = [], k;
+    for (k in S.held) {
+      if (!Object.prototype.hasOwnProperty.call(S.held, k)) { continue; }
+      if (k.indexOf("_") >= 0 || !S.held[k]) { continue; }
+      if (isPub(k)) { continue; }
+      heldIds.push(k);
+    }
+    /* AI 每场只上 2 条，玩家这边也从 1 条放宽到 2 条：
+       否则"团队已知"全靠 AI 推，玩家的上墙决策依然没有分量。 */
+    var myWalls = wallSlots(r);
+    h += '<div class="card"><div class="hd"><h1>上墙</h1>' +
+      '<span class="hint">每场限 ' + WALL_MY + ' 条，不可撤回</span></div>';
+    if (myWalls.length >= WALL_MY) {
+      h += '<p class="sub">你本场已经提交：<b>' + esc(myWalls.join("、")) + "</b></p>";
+    } else if (!heldIds.length) {
+      h += '<p class="sub dim">你手上还没有可以提交的线索。</p>';
+    } else {
+      h += '<p class="sub">提交后全场可见，永久计入团队已知。' +
+        (myWalls.length ? "本场还可提交 " + (WALL_MY - myWalls.length) + " 条。" : "") +
+        "</p><div class=\"row\">";
+      for (i = 0; i < heldIds.length; i++) {
+        if (myWalls.indexOf(heldIds[i]) >= 0) { continue; }
+        var cc = U.find(CLUES, heldIds[i]);
+        h += '<button class="btn gh" data-a="wall" data-i="' + heldIds[i] + '">' +
+          esc(heldIds[i]) + " " + esc(cc ? cc.n : "") + "</button>";
+      }
+      h += "</div>";
+    }
+    h += "</div>";
+
+    /* 质询 */
+    h += '<div class="card"><div class="hd"><h1>质询</h1>' +
+      '<span class="hint">每场每人对同一人一次</span></div>' + askPanel(r) + "</div>";
+
+    /* 会议三码头：已在页面顶部处理；这里只回执状态，避免同一个按钮出现两次 */
+    if (r === 3 && S.pierBlocked) {
+      h += '<div class="card"><div class="hd"><h1>码头</h1>' +
+        '<span class="hint">已封锁</span></div>' +
+        '<p class="sub">你已经封锁了码头，那条船今晚走不了。</p></div>';
+    }
+
+    h += '<div class="card foot"><div class="row">' +
+      '<button class="btn pri" data-a="next">结束本场会议</button>' +
+      '<button class="btn gh" data-a="log">事件记录</button></div></div>';
+    return h;
+  }
+
+  function botStatement(roleId, round) {
+    var r = roleOf(roleId);
+    if (!r || !r.lies) { return "……"; }
+    if (round === 1) { return r.lies.t1; }
+    if (round === 2) { return r.lies.t2; }
+    if (round === 3) { return r.lies.saw; }
+    return r.lies.why;
+  }
+
+  function askPanel(round) {
+    var h = "", i, s;
+    h += '<p class="sub">问一个人一个“是或否”的问题。被问者必须回答，不能跳过。' +
+      '噩梦档需要你当面质询沈曼与顾维各一次。</p><div class="row">';
+    for (i = 0; i < S.seats.length; i++) {
+      s = S.seats[i];
+      if (s.id === "p0") { continue; }
+      var done = !!S.iq[s.role];
+      h += '<button class="btn' + (done ? " gh dis" : "") + '" data-a="ask" data-i="' + s.role +
+        '"' + (done ? " disabled" : "") + ">" + esc(roleName(s.role)) + (done ? " · 已问" : "") + "</button>";
+    }
+    h += "</div>";
+    return h;
+  }
+
+  function doAsk(roleId) {
+    var r = roleOf(roleId);
+    if (!r) { return; }
+    S.iq[roleId] = true;
+    root.WG.logEv(S, "me", "ask", roleId, "yesno");
+    persist();
+    var box = '<div class="hd"><h1>你问 ' + esc(r.name) + "</h1></div>";
+    box += '<p class="sub">“那天晚上的事，你还有什么没说？”</p>';
+    box += '<p class="quote">' + esc((r.lies.yn ? r.lies.yn + " " : "") + r.lies.rel) + "</p>";
+    box += '<p class="hint">对方只答了是或否，加一句解释。你要自己判断这句解释站不站得住。</p>';
+    render();
+    showSheet(box, [["记下了", "closeMask"]]);
+  }
+
+  /* 玩家每场上墙额度：单人局 2 条。存成 wall.mN = "C06,C10" 的逗号串，
+     旧存档的纯值也能读——wallSlots 两种都认。 */
+  var WALL_MY = 2;
+  function wallSlots(r) {
+    var v = S && S.wall ? S.wall["m" + r] : "";
+    if (!v) { return []; }
+    return String(v).split(",").filter(function (x) { return !!x; });
+  }
+
+  function doWall(id) {
+    var r = curRound();
+    var cur = wallSlots(r);
+    if (cur.length >= WALL_MY) { toast("本场上墙名额已用完"); return; }
+    if (!id || !S.held[id] || isPub(id)) { toast("这条线索已经全场可见，不用再上墙"); return; }
+    if (cur.indexOf(id) >= 0) { return; }
+    cur.push(id);
+    S.wall["m" + r] = cur.join(",");
+    root.WG.addKnown(S, id, "wall");
+    /* 上墙即"摊开"：E4 的豁免条件是 C16/C20 至少一条被 submit。
+       之前 submitted 只写过 C12/C22，这条豁免分支永远走不到。 */
+    if (!S.submitted) { S.submitted = {}; }
+    S.submitted[id] = true;
+    var i;
+    for (i = 0; i < S.seats.length; i++) { S.seats[i].online = true; }
+    root.WG.logEv(S, "me", "wall", id, "meeting" + r);
+    persist();
+    render();
+    var c = U.find(CLUES, id);
+    showSheet('<div class="hd"><h1>已上墙</h1></div><p class="sub"><b>' + esc(id) + "</b> " +
+      esc(c ? c.n : "") + " 现在全场可见。</p>", [["继续", "closeMask"]]);
+  }
+
+  /* ---------------- 走廊 ---------------- */
+  function viewHall() {
+    var h = '<div class="card"><div class="hd"><h1>走廊时间</h1>' +
+      '<span class="hint">一对一交易</span></div>';
+    h += '<p class="sub">90 秒。这里说的话不进入会议记录，但会改变结局。</p></div>';
+
+    h += '<div class="card"><div class="hd"><h1>与沈曼私下谈</h1></div>';
+    if (S.traded) {
+      h += '<p class="sub">你已经和沈曼达成了交易：' + esc(S.tradeWith || "沉默") + "</p>" +
+        '<p class="hint">交易一旦成立，只要 C16 与 C20 都不上墙，结局就会走向沉默。</p>';
+    } else {
+      h += '<p class="sub">她提出：只要没人把阁楼的事摊开，她可以保证这栋楼继续开门。</p>' +
+        '<button class="btn warnc" data-a="trade">接受这笔交易</button>';
+    }
+    h += "</div>";
+
+    /* 私下筹码的前提是“只有你知道”；已公开的线索不能拿来换情报 */
+    var held = [], k, i;
+    for (k in S.held) {
+      if (!Object.prototype.hasOwnProperty.call(S.held, k)) { continue; }
+      if (k.indexOf("_") >= 0 || !S.held[k]) { continue; }
+      if (isPub(k)) { continue; }
+      held.push(k);
+    }
+    /* 能拿去换的不是“手里有”，而是“还没公开、也还没交过”的那几条 */
+    var trade = [];
+    for (i = 0; i < held.length; i++) {
+      if (S.given && S.given[held[i]]) { continue; }
+      trade.push(held[i]);
+    }
+    h += '<div class="card"><div class="hd"><h1>交出一条线索</h1>' +
+      '<span class="hint">换一次情报</span></div>';
+    if (!held.length) {
+      h += '<p class="sub dim">你手上没有线索。</p>';
+    } else if (!trade.length) {
+      h += '<p class="sub dim">你手上的线索都已经公开或已经交出去了，' +
+        "没有可以私下换的东西。</p>";
+    } else {
+      h += '<div class="row">';
+      for (i = 0; i < trade.length; i++) {
+        h += '<button class="btn gh" data-a="give" data-i="' + trade[i] + '">' +
+          esc(trade[i]) + "</button>";
+      }
+      h += "</div>";
+    }
+    h += "</div>";
+
+    h += '<div class="card foot"><div class="row"><button class="btn pri" data-a="next">进入下一段</button>' +
+      '<button class="btn gh" data-a="log">事件记录</button></div></div>';
+    return h;
+  }
+
+  function doGive(id) {
+    if (!id || !S.held[id] || isPub(id)) { toast("已公开的线索不能当作私下筹码"); return; }
+    S.given[id] = true;
+    root.WG.logEv(S, "me", "give", id, "hall");
+    persist();
+    render();
+    showSheet('<div class="hd"><h1>你交出了 ' + esc(id) + "</h1></div>" +
+      '<p class="sub">对方答应了在下一场会议上替你说一句话。' +
+      '他也可以反悔，并当众说出你私下给过他东西。</p>', [["知道了", "closeMask"]]);
+  }
+
+  /* ---------------- 终局 ---------------- */
+  /* 休闲档专属：终局前"再看一眼"。只列你没上墙的线索所在区域，
+     不泄露是哪一条——所以它救的是"忘了上墙"，而不是替玩家推理。 */
+  function casualPeek() {
+    var k, areas = {}, n = 0, i, a, list = [];
+    for (k in S.held) {
+      if (!Object.prototype.hasOwnProperty.call(S.held, k)) { continue; }
+      if (k.indexOf("_") >= 0 || !S.held[k] || isPub(k)) { continue; }
+      n++;
+      a = holderArea(k);
+      if (a && !areas[a]) { areas[a] = true; list.push(a); }
+    }
+    if (!n) { return ""; }
+    var h = '<div class="card warnc"><div class="hd"><h1>再看一眼</h1>' +
+      '<span class="hint">休闲档专属</span></div>' +
+      '<p class="sub">你手上还有 <b>' + n + '</b> 条线索没有上墙。' +
+      '判定只看团队已知——没上墙的，等于没找到。</p>';
+    if (list.length) {
+      h += '<p class="hint">它们分别在：';
+      for (i = 0; i < list.length; i++) {
+        h += (i ? "、" : "") + esc(areaName(list[i]));
+      }
+      h += "。你要回头，现在还能回去。</p>";
+    }
+    return h + '</div>';
+  }
+
+  /* 线索的来源区域：从节点表反查（一条线索可能由多个节点产出，取第一个） */
+  function holderArea(cid) {
+    var i, n;
+    for (i = 0; i < NODES.length; i++) {
+      n = NODES[i];
+      if (n.c && n.c.indexOf(cid) >= 0) { return n.ar; }
+    }
+    return "";
+  }
+
+  function viewFinal() {
+    var h = '<div class="card"><div class="hd"><h1>终局指认</h1>' +
+      '<span class="clock" id="clock">--:--</span></div>';
+    h += '<p class="sub">指认 3 分钟，陈述 3 分钟，系统判定，然后你还要选一次立场。' +
+      '立场不显示个人归属，但它决定结局。</p></div>';
+
+    /* 12.3 休闲档承诺：终局前给一次只报区域的"再看一眼"软提示。
+       只报区域、不报内容——给新手一个回头的机会，又不剥夺搜证的判断乐趣。 */
+    if (S.diff === "casual") { h += casualPeek(); }
+
+    h += '<div class="card"><div class="hd"><h1>一、你指认谁</h1></div>';
+    h += '<p class="sub">可以弃权，但弃权等于放弃指认。</p><div class="row">';
+    var i, s;
+    for (i = 0; i < S.seats.length; i++) {
+      s = S.seats[i];
+      h += '<button class="btn' + (S.accused === s.role ? " pri" : " gh") + '" data-a="accuse" data-i="' +
+        s.role + '">' + esc(roleName(s.role)) + "</button>";
+    }
+    h += '<button class="btn gh" data-a="accuse" data-i="">弃权</button></div></div>';
+
+    if (S.diff === "nightmare") {
+      h += '<div class="card"><div class="hd"><h1>二、噩梦档：那一击是谁</h1></div>';
+      h += '<p class="sub">你已经确认下药的人是顾维。那么，真正打死他的人是谁？</p>';
+      h += '<div class="row"><button class="btn' + (S.answeredDrug ? " pri" : " gh") +
+        '" data-a="drug">下药者不是击杀者</button>' +
+        '<button class="btn gh" data-a="drug">就是下药的人</button></div></div>';
+    } else {
+      h += '<div class="card"><div class="hd"><h1>二、陈述</h1></div>' +
+        '<p class="sub">三分钟。把你手上的链条说清楚，系统按团队已知计算，不按你说了什么。</p></div>';
+    }
+
+    h += '<div class="card"><div class="hd"><h1>三、立场</h1></div>';
+    h += '<p class="sub">指认成立之后，你还要决定要不要把整栋楼一起掀开。</p><div class="row">';
+    h += '<button class="btn' + (S.stance === "open" ? " pri" : " gh") + '" data-a="stance" data-i="open">' +
+      "公开阁楼：连旧案一起摊开</button>";
+    h += '<button class="btn' + (S.stance === "kill" ? " pri" : " gh") + '" data-a="stance" data-i="kill">' +
+      "只公开凶杀：旧案仍然是意外</button>";
+    h += "</div></div>";
+
+    h += '<div class="card foot"><div class="row">' +
+      '<button class="btn pri" data-a="verdict">提交判定</button>' +
+      '<button class="btn gh" data-a="clues">团队已知</button></div>' +
+      '<p class="hint">提交后不可修改。</p></div>';
+    return h;
+  }
+
+  function doVerdict() {
+    var res = root.WG.judge({
+      known: S.known, diff: S.diff, players: S.players,
+      accused: S.accused, stance: S.stance,
+      submitted: S.submitted, traded: S.traded,
+      pierBlocked: S.pierBlocked, iq: S.iq, answeredDrug: S.answeredDrug
+    });
+    S.result = res;
+    S.phase = "ending";
+    view = "ending";                 /* 视图必须切到结局，否则停在指认页 */
+    S.endedAt = new Date().toISOString();
+    root.WG.logEv(S, "system", "judge", res.ending, res.ok ? "ok" : "fail");
+    persist();
+    stopTimer();
+    render();
+  }
+
+  /* ---------------- 结局 ---------------- */
+  function viewEnding() {
+    var res = S.result || { ending: "E3", ok: false, missing: [] };
+    var e = ENDINGS[res.ending];
+    var h = '<div class="card"><div class="end-big">' + esc(e.n) + "</div>";
+    h += '<p class="sub" style="text-align:center">' + esc(res.ending) + " · " + esc(e.c) + "</p>";
+    h += '<p class="sub" style="margin-top:12px">' + esc(e.r) + "</p></div>";
+
+    h += '<div class="card"><div class="hd"><h1>判定回执</h1>' +
+      '<span class="hint">' + esc(S.diff) + " · " + S.players + " 人</span></div>";
+    var ch = res.chains || {};
+    var rows = [
+      ["凶手链", ch.killer], ["动机链", ch.motive], ["旧案链", ch.old],
+      ["时间链", ch.time], ["声纹归属", ch.voice], ["当面质询", ch.iq], ["终局问答", ch.drug]
+    ];
+    var i;
+    for (i = 0; i < rows.length; i++) {
+      var v = rows[i][1];
+      if (v === undefined) { continue; }
+      h += '<div class="kv"><span>' + rows[i][0] + '</span><span class="' +
+        (v ? "ok" : "no") + '">' + (v ? "成立" : "不成立") + "</span></div>";
+    }
+    if (S.diff !== "nightmare") {
+      h += '<p class="hint" style="margin-top:6px">本档只考核上面列出的链条；' +
+        '声纹归属、当面质询、终局问答三项只在噩梦档计入。</p>';
+    }
+    h += "</div>";
+
+    if (res.missing && res.missing.length) {
+      h += '<div class="card"><div class="hd"><h1>你错过了什么</h1></div>';
+      for (i = 0; i < res.missing.length && i < 3; i++) {
+        h += '<p class="sub">· ' + esc(res.missing[i].tag) + " 缺 <b>" +
+          esc(res.missing[i].want) + "</b></p>";
+      }
+      h += "</div>";
+    }
+
+    /* 9.x 复盘：AI 席位动作单列，与真人动作分开 */
+    if (S.botActions && S.botActions.length) {
+      h += '<div class="card"><div class="hd"><h1>AI 席位动作</h1>' +
+        '<span class="hint">' + S.botActions.length + ' 次</span></div>';
+      h += '<p class="sub">这些是 AI 补位自己翻的节点，不计入你的行动点，也不直接进团队已知——' +
+        '只有上了墙的才算。</p>';
+      /* 结局页可以揭底，但只揭"动过哪片区域"，不逐条播报节点与产出：
+         同一份复盘还要给下一局的同车人看，写太细等于替他们作弊。 */
+      var bi, ba, seenAr = {};
+      for (bi = 0; bi < S.botActions.length && bi < 40; bi++) {
+        ba = S.botActions[bi];
+        var ar = String(ba.node || "").split("-")[0];
+        seenAr[ar] = (seenAr[ar] || 0) + 1;
+      }
+      var arKeys = [];
+      for (var ak in seenAr) {
+        if (Object.prototype.hasOwnProperty.call(seenAr, ak)) { arKeys.push(ak); }
+      }
+      arKeys.sort();
+      if (arKeys.length) {
+        h += '<p class="sub">他们主要在这些地方活动：' + esc(arKeys.join("、")) + "</p>";
+      }
+      if (S.botActions.length > 24) {
+        h += '<p class="hint">其余 ' + (S.botActions.length - 24) + " 条见导出 JSON。</p>";
+      }
+      h += "</div>";
+    }
+
+    /* 复盘重写。原来那段是个空循环死代码，然后拿一张固定候选表取 !known 的项，
+       语义正好反过来——标题写"没人用上"，列出来的是"你根本没找到"。
+       真正能教会玩家的是这两栏：拿到了但没上墙 / 完全没碰过。 */
+    h += '<div class="card"><div class="hd"><h1>复盘</h1></div>';
+    var heldNotWall = [], neverSeen = [], k, cx;
+    for (k in S.held) {
+      if (!Object.prototype.hasOwnProperty.call(S.held, k)) { continue; }
+      if (k.indexOf("_") >= 0 || !S.held[k]) { continue; }
+      if (S.pub && S.pub[k]) { continue; }
+      cx = U.find(CLUES, k);
+      heldNotWall.push(k + " " + (cx ? cx.n : ""));
+    }
+    for (i = 1; i <= 24; i++) {
+      k = "C" + (i < 10 ? "0" : "") + i;
+      if (S.known[k]) { continue; }
+      cx = U.find(CLUES, k);
+      neverSeen.push(k + " " + (cx ? cx.n : ""));
+    }
+    h += '<p class="fl">拿到了，但没上墙（判定不算数）</p>';
+    if (!heldNotWall.length) {
+      h += '<p class="sub dim">没有——你手上的东西都摊开了。</p>';
+    } else {
+      for (i = 0; i < heldNotWall.length && i < 6; i++) {
+        h += '<p class="sub">· ' + esc(heldNotWall[i]) + "</p>";
+      }
+      if (heldNotWall.length > 6) {
+        h += '<p class="hint">还有 ' + (heldNotWall.length - 6) + " 条，见导出 JSON。</p>";
+      }
+    }
+    h += '<p class="fl">团队完全没碰过（' + neverSeen.length + " / 24）</p>";
+    if (!neverSeen.length) {
+      h += '<p class="sub dim">这一局你们几乎把所有东西都翻出来了。</p>';
+    } else {
+      for (i = 0; i < neverSeen.length && i < 8; i++) {
+        h += '<p class="sub">· ' + esc(neverSeen[i]) + "</p>";
+      }
+      if (neverSeen.length > 8) {
+        h += '<p class="hint">还有 ' + (neverSeen.length - 8) + " 条，见导出 JSON。</p>";
+      }
+    }
+    h += "</div>";
+
+    h += '<div class="card foot"><div class="row">' +
+      '<button class="btn pri" data-a="export">导出本局 JSON</button>' +
+      '<button class="btn" data-a="again">再开一局</button>' +
+      '<button class="btn gh" data-a="home">回到标题</button></div>' +
+      '<p class="hint">导出内容包含事件日志（t、actor、action、target、result），不含任何个人信息。</p></div>';
+    return h;
+  }
+
+  function doExport() {
+    var data = {
+      version: VERSION, sessionId: S.sessionId,
+      players: S.players, diff: S.diff, myRole: S.myRole,
+      started: S.started, endedAt: S.endedAt,
+      ending: S.result ? S.result.ending : "",
+      botLv: S.botLv, botActions: S.botActions || [],
+      known: S.known, wall: S.wall, submitted: S.submitted,
+      log: S.log
+    };
+    var txt = JSON.stringify(data, null, 2);
+    try {
+      var blob = new Blob([txt], { type: "application/json" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "wugang-" + S.sessionId + ".json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      toast("已导出");
+    } catch (err) {
+      showSheet('<div class="hd"><h1>导出失败</h1></div><p class="sub">' +
+        "这台设备不支持直接下载。你可以手动复制下面的内容。</p>" +
+        '<textarea style="width:100%;height:180px;background:#0e171a;color:#bcd;border:1px solid #2a4149;' +
+        'border-radius:6px;font-size:11px">' + esc(txt) + "</textarea>",
+        [["关闭", "closeMask"]]);
+    }
+  }
+
+  /* ---------------- 线索 / 日志 / 帮助 ---------------- */
+  function viewClues() {
+    var hc = root.WG.heldCount(S), kc = teamKnownCount();
+    var h = '<div class="card"><div class="hd"><h1>线索</h1>' +
+      '<span class="hint">我持有 ' + hc + " · 团队已知 " + kc + " / 24</span></div>";
+    h += '<p class="sub">判定只看团队已知：持有 + 上墙 + 推知。' +
+      "持有但你没上墙的那几条，判定时不算数。</p></div>";
+    var i, c, k;
+    h += '<div class="card">';
+    for (i = 1; i <= 24; i++) {
+      k = "C" + (i < 10 ? "0" : "") + i;
+      c = U.find(CLUES, k);
+      var mine = !!(S.held && S.held[k]);
+      var kn = !!S.known[k];
+      var tg = mine ? "我持有" : (isPub(k) ? "已公开" : (kn ? "团队已知" : "未知"));
+      h += '<div class="node' + (kn ? "" : " done") + '"><div class="t">' + esc(k) +
+        '<span class="tag">' + tg + "</span></div>";
+      h += '<div class="x">' + esc(kn ? (c ? c.n : "") : "还没人拿到这条线索") + "</div>";
+      if (kn && c) { h += '<div class="hint">指向：' + esc(c.to) + "</div>"; }
+      h += "</div>";
+    }
+    if (S.known.S01) {
+      h += '<div class="node"><div class="t">S01<span class="tag">声纹样本</span></div>' +
+        '<div class="x">三年前那句“把门锁上”，周德海的声音。</div></div>';
+    }
+    h += "</div>";
+    h += '<div class="card foot"><div class="row"><button class="btn" data-a="back">返回</button></div></div>';
+    return h;
+  }
+
+  /* 团队已知计数：S01 是声纹样本，不占 C01–C24 的 24 个编号，
+     算进去会显示出 25/24 这种不可能的数字。 */
+  function teamKnownCount() {
+    var n = 0, k;
+    for (k in S.known) {
+      if (!Object.prototype.hasOwnProperty.call(S.known, k)) { continue; }
+      if (k === "S01" || k.indexOf("_") >= 0) { continue; }
+      n++;
+    }
+    return n;
+  }
+
+  /* 事件记录曾经把每个 AI 的 ai_search → 节点 + 产出全量列出来
+     （"ai:p2 search→E1-02 C10"）。规则说得很清楚：持有只有你和交易对象看得见。
+     日志等于把 7 个 AI 摸到了什么直接公告，信息不对称这个核心乐趣被自己泄露掉了。
+     现在：自己的行动全留；AI 只留"某人在某区活动过"的模糊痕迹；
+     系统推送、上墙、提交照样显示——那些本来就是公开信息。 */
+  function logVisible(e) {
+    if (!e) { return false; }
+    var actor = String(e.actor || "");
+    if (actor.indexOf("ai:") !== 0) { return true; }
+    if (e.action === "ai_wall" || e.action === "ai_say") { return true; }
+    return false;
+  }
+  function logActorText(e) {
+    var actor = String(e.actor || "");
+    if (actor === "me") { return "你"; }
+    if (actor === "system") { return "系统"; }
+    if (actor.indexOf("ai:") !== 0) { return actor; }
+    return "某位住客";
+  }
+  function logLineText(e) {
+    var actor = String(e.actor || "");
+    if (actor.indexOf("ai:") === 0 && (e.action === "ai_search")) {
+      /* 只透出"在哪片区域动过"，区域仍然有意义（行踪记录），
+         但翻到了什么、哪一格，一概不提。
+         e.target 是节点 id（A1-01），要先经节点表换成所属区域。 */
+      var nd = U.find(NODES, e.target || "");
+      var a = nd ? U.find(AREAS, nd.ar) : U.find(AREAS, e.target || "");
+      return "在" + (a ? a.n : "某个区域") + "逗留过";
+    }
+    if (e.action === "game_start") {
+      return "开局 · " + S.players + " 人局 · 你扮演 " + roleName(S.myRole);
+    }
+    var ACT = LOG_ACT;
+    var lbl = ACT[e.action];
+    if (lbl) {
+      var tg = e.target ? cname(e.target) : "";
+      if (e.action === "phase") { tg = phaseName(e.target); }
+      return lbl + (tg ? "：" + tg : "");
+    }
+    return e.action + (e.target ? " → " + e.target : "");
+  }
+
+  /* 玩家可见的动作名。内部 key 一律不直接上屏。 */
+  var LOG_ACT = {
+    search: "搜证", clue: "得到线索", clue_known: "团队已知",
+    wall: "上墙", submit: "提交", trade: "交易", give: "交出线索",
+    push: "系统提示", phase: "阶段", judge: "判定", pier: "封锁码头",
+    noise: "引起注意", move: "移动", blackout: "停电", ask: "质询",
+    game_start: "开局", ai_wall: "上墙", ai_say: "发言",
+    ai_search: "行踪", reload: "读档"
+  };
+
+  function phaseName(k) {
+    var L = root.WG.PHASES, i;
+    for (i = 0; i < L.length; i++) { if (L[i].k === k) { return L[i].n; } }
+    return "";
+  }
+  function roleName(id) {
+    var r = U.find(ROLES, id);
+    return r ? r.name : "";
+  }
+
+  /* 结果串里只有人话才展示；held / moved 这类内部状态一律不上屏 */
+  function logResultText(e) {
+    var v = String(e.result || "");
+    if (!v) { return ""; }
+    if (/^[a-z_]+$/.test(v)) { return ""; }
+    if (v.indexOf("=") >= 0 && /^[a-z_]+=/.test(v)) { return ""; }
+    return v;
+  }
+
+  /* 线索 id → 名称；节点 id → 区域名；其他原样返回 */
+  function cname(id) {
+    var c = U.find(CLUES, id);
+    if (c) { return c.n; }
+    var n = U.find(NODES, id);
+    if (n) { var a = U.find(AREAS, n.ar); return a ? a.n + "·" + n.n : n.n; }
+    var ar = U.find(AREAS, id);
+    if (ar) { return ar.n; }
+    return id;
+  }
+
+  function viewLog() {
+    var shown = 0, i, e;
+    for (i = 0; i < S.log.length; i++) { if (logVisible(S.log[i])) { shown++; } }
+    var h = '<div class="card"><div class="hd"><h1>事件记录</h1>' +
+      '<span class="hint">' + shown + " 条</span></div>" +
+      '<p class="hint">这里只记你自己的动作、系统推送，以及已经上墙公开的东西。' +
+      "别人翻到了什么，得在会议上问出来。</p><div class=\"log\">";
+    var printed = 0, buf = [];
+    for (i = 0; i < S.log.length; i++) {
+      e = S.log[i];
+      if (!logVisible(e)) { continue; }
+      buf.push(e);
+    }
+    for (i = Math.max(0, buf.length - 60); i < buf.length; i++) {
+      e = buf[i];
+      h += "<p>" + esc(logActorText(e)) + " · " + esc(logLineText(e)) +
+        (logResultText(e) && String(e.actor).indexOf("ai:") !== 0
+          ? " <span class=\"dim\">" + esc(logResultText(e)) + "</span>" : "") + "</p>";
+      printed++;
+    }
+    if (!printed) { h += '<p class="dim">还没有记录。</p>'; }
+    h += "</div></div>";
+    h += '<div class="card"><div class="row"><button class="btn" data-a="back">返回</button></div></div>';
+    return h;
+  }
+
+  function viewHelp() {
+    var h = '<div class="card"><div class="hd"><h1>规则</h1></div>';
+    h += '<p class="fl">动作点数</p><p class="sub">每人每轮 5 点，轮初重置，不累积、不转赠。' +
+      "单人局里你就是全部行动力：5 点 × 4 轮 = 20 点，而 120 个对象加起来 125 点——" +
+      "你只能碰到其中六分之一，剩下的必须靠 AI 补位和会议上的交换。</p>" +
+      '<p class="sub">移动本身不消耗点数：跨区跑图是免费的，' +
+      "但有门槛的门（钥匙、密码、两人同时）会挡住你。</p>";
+    h += '<p class="fl">三种证据状态</p><p class="sub">持有：只有你和交易对象看得见。' +
+      "上墙：会议中提交，全场永久可见。推知：会上公开推导，系统确认后计入团队已知。</p>";
+    h += '<p class="fl">判定</p><p class="sub">判定按团队已知计算，不按你说了什么。' +
+      "所以拿到了却不上墙，等于没拿到。</p>";
+    h += '<p class="fl">难度</p>';
+    var i;
+    for (i = 0; i < LEVELS.length; i++) {
+      h += '<p class="sub">· <b>' + esc(LEVELS[i].n) + "</b>：" + esc(LEVELS[i].d) + "</p>";
+    }
+    h += '<p class="fl">结局</p>';
+    var ek = ["E1", "E2", "E3", "E4", "E5"];
+    for (i = 0; i < ek.length; i++) {
+      h += '<p class="sub">· <b>' + esc(ENDINGS[ek[i]].n) + "</b>（" + esc(ek[i]) + "）：" +
+        esc(ENDINGS[ek[i]].c) + "</p>";
+    }
+    h += "</div>";
+    h += '<div class="card"><div class="row"><button class="btn" data-a="back">返回</button></div></div>';
+    return h;
+  }
+
+  function viewAbout() {
+    var h = '<div class="card"><div class="hd"><h1>关于</h1></div>';
+    h += '<p class="sub">《雾港旅馆》是一款无主持人、手机即开的空间推理游戏。' +
+      "本页面是单文件实现，全部逻辑、样式、数据都在这一份 HTML 里，不请求任何外部资源。</p>";
+    h += '<p class="sub">版本 ' + esc(VERSION) + " · " + esc(VERSION_DATE) + "</p>";
+    h += '<p class="hint">存档保存在这台设备的浏览器里，不会上传。清除浏览器数据会一并清掉存档。</p>';
+    h += '<p class="fl">内容提示</p><p class="sub">本作涉及拘禁、集体沉默与"一个人被反复抹掉"。' +
+      "如果你是在团建等弱关系场合开局，建议先说明内容强度。</p>";
+    h += "</div>";
+    h += '<div class="card"><div class="row"><button class="btn" data-a="back">返回</button></div></div>';
+    return h;
+  }
+
+  /* ---------------- 教程（独立沙盒） ---------------- */
+  var T = null;
+
+  function viewTut() {
+    if (!T) {
+      var h = '<div class="card"><div class="hd"><h1>' + esc(TUT.title) + "</h1></div>";
+      h += '<p class="sub">' + esc(TUT.sub) + "</p>";
+      h += '<p class="hint">一间房、四个对象、四条线索、一次指认。约 5 分钟。</p>';
+      h += '<div class="row" style="margin-top:10px">' +
+        '<button class="btn pri" data-a="tutgo">开始教程</button>' +
+        '<button class="btn gh" data-a="home">返回</button></div></div>';
+      return h;
+    }
+    var i, n, h2 = '<div class="card"><div class="hd"><h1>教程</h1>' +
+      '<span class="hint">已得 ' + T.got.length + " / 4</span></div>";
+    h2 += '<p class="sub">把四条都翻出来，然后做一次指认。</p></div>';
+
+    h2 += '<div class="card"><div class="hd"><h1>这个房间</h1></div>';
+    for (i = 0; i < TUT.nodes.length; i++) {
+      n = TUT.nodes[i];
+      var got = T.done[n.i];
+      h2 += '<div class="node' + (got ? " done" : "") + '"><div class="t">' + esc(n.n) + "</div>";
+      h2 += '<div class="x">' + esc(got ? n.a : "还没看过") + "</div>";
+      if (!got) {
+        h2 += '<div class="row" style="margin-top:5px"><button class="btn" data-a="tutn" data-i="' +
+          n.i + '">查看</button></div>';
+      }
+      h2 += "</div>";
+    }
+    h2 += "</div>";
+
+    if (T.got.length >= 4) {
+      /* 新手最容易栽的不是"找不到"，而是"拿到了却没上墙，判定时不算数"。
+         教程必须在指认前把这条讲明白，否则正片第一局必踩。 */
+      h2 += '<div class="card warnc"><div class="hd"><h1>最重要的一件事</h1></div>' +
+        '<p class="sub">你现在手里有四条线索，但判定只看“团队已知”。' +
+        "没上墙的东西，系统不认。</p>" +
+        '<p class="sub">正片里每场会议的上墙名额是有限的，' +
+        "所以每一轮都要想清楚：哪一条值得我现在就摊开。</p></div>";
+      var q = TUT.ask;
+      h2 += '<div class="card"><div class="hd"><h1>指认</h1></div><p class="sub">' + esc(q.q) + "</p>";
+      for (i = 0; i < q.opts.length; i++) {
+        h2 += '<div class="row"><button class="btn" data-a="tutans" data-i="' + i + '">' +
+          esc(q.opts[i]) + "</button></div>";
+      }
+      h2 += "</div>";
+    }
+    h2 += '<div class="card"><div class="row"><button class="btn gh" data-a="home">退出教程</button></div></div>';
+    return h2;
+  }
+
+  /* ---------------- 弹层 ---------------- */
+  function showSheet(inner, btns) {
+    var m = document.createElement("div");
+    m.className = "mask";
+    m.id = "mask";
+    var h = '<div class="box">' + inner + '<div class="row" style="margin-top:12px">';
+    var i;
+    for (i = 0; i < btns.length; i++) {
+      h += '<button class="btn pri" data-a="' + btns[i][1] + '">' + esc(btns[i][0]) + "</button>";
+    }
+    h += "</div></div>";
+    m.innerHTML = h;
+    document.body.appendChild(m);
+  }
+  function closeMask() {
+    var m = $("#mask");
+    if (m) { m.parentNode.removeChild(m); }
+  }
+  function toast(msg) {
+    var d = document.createElement("div");
+    d.style.cssText = "position:fixed;left:50%;bottom:76px;transform:translateX(-50%);" +
+      "background:#1d3238;color:#d6ecef;padding:8px 16px;border-radius:18px;font-size:13px;z-index:80;" +
+      "border:1px solid #2f4f57;max-width:80%;text-align:center";
+    d.textContent = msg;
+    document.body.appendChild(d);
+    setTimeout(function () { if (d.parentNode) { d.parentNode.removeChild(d); } }, 1800);
+  }
+
+  /* ---------------- 主渲染 ---------------- */
+  function render() {
+    var app = $("#app");
+    if (!app) { return; }
+    var h = "";
+    /* 渲染链路任何一步抛错，都必须落到 fail() 的可读界面，而不是白屏。 */
+    try {
+
+    if (view === "title") {
+      h = viewTitle();
+    } else if (view === "setup") {
+      h = viewSetup();
+    } else if (view === "help") {
+      h = viewHelp();
+    } else if (view === "about") {
+      h = viewAbout();
+    } else if (view === "tut") {
+      h = viewTut();
+    } else if (view === "net" && root.WGNetGame) {
+      h = root.WGNetGame.viewLobby();
+    } else if (!S) {
+      h = viewTitle();
+    } else if (view === "brief") {
+      h = viewBrief();
+    } else if (view === "explore") {
+      h = viewExplore();
+    } else if (view === "map") {
+      h = viewMap();
+    } else if (view === "meet") {
+      h = viewMeet();
+    } else if (view === "hall") {
+      h = viewHall();
+    } else if (view === "final") {
+      h = viewFinal();
+    } else if (view === "ending") {
+      h = viewEnding();
+    } else if (view === "clues") {
+      h = viewClues();
+    } else if (view === "log") {
+      h = viewLog();
+    } else {
+      h = viewTitle();
+    }
+    } catch (e) {
+      fail("渲染失败：" + (e && e.message ? e.message : e));
+      return;
+    }
+    app.innerHTML = h;
+    root.WG.state = S;      /* 只读出口：selftest / E2E 读当前局状态用 */
+    paintClock();
+  }
+
+  /* ---------------- 点击委托 ---------------- */
+  var bound = false;
+  function bind() {
+    if (bound) { return; }
+    bound = true;
+    document.addEventListener("click", function (ev) {
+      var t = ev.target;
+      var el = t;
+      while (el && el !== document.body) {
+        if (el.getAttribute && el.getAttribute("data-a")) { break; }
+        el = el.parentNode;
+      }
+      if (!el || el === document.body || !el.getAttribute) { return; }
+      var a = el.getAttribute("data-a");
+      var id = el.getAttribute("data-i") || "";
+      var f = el.getAttribute("data-f") || "";
+      if (f) { return; }
+      handle(a, id, el);
+    }, true);
+
+    document.addEventListener("change", function (ev) {
+      var el = ev.target;
+      if (!el.getAttribute || !el.getAttribute("data-f")) { return; }
+      var f = el.getAttribute("data-f");
+      if (f === "role" && T) { return; }
+      if (S || view === "setup") {
+        if (!window.__setup) { window.__setup = { role: "lin", players: 8, diff: "casual", bots: 7, botLv: 2 }; }
+        window.__setup[f] = (f === "role" || f === "diff") ? el.value : parseInt(el.value, 10);
+        /* 改人数会连带改 AI 补位数量与可扮演角色，必须马上重算界面 */
+        if (f === "players" && view === "setup") {
+          var pl2 = parseInt(el.value, 10);
+          window.__setup.bots = pl2 - 1;
+          var roles2 = ["lin", "shen", "gu", "chen", "han", "zhou", "xu", "luo"];
+          var drop2 = (pl2 === 6) ? ["xu", "luo"] : (pl2 === 7 ? ["luo"] : []);
+          if (drop2.indexOf(window.__setup.role) >= 0) { window.__setup.role = "lin"; }
+          render();
+          toast("已按 " + pl2 + " 人局重算席位");
+        }
+      }
+    }, true);
+  }
+
+  function handle(a, id, el) {
+    if (a === "closeMask") { closeMask(); return; }
+    /* 联机态下所有游戏动作先交给规则层：房主改权威状态再广播，
+       玩家只发意图。返回 true 表示已接管，不再走本地单机逻辑。 */
+    if (root.WGNetGame && root.WGNetGame.intercept(a, id, el)) { return; }
+    if (a === "newgame") { view = "setup"; window.__setup = { role: "lin", players: 8, diff: "casual", bots: 7, botLv: 2 }; render(); return; }
+    /* 遮罩里的按钮（如教程“回到标题”）不会自己消失，回标题前必须清掉，
+       否则残留遮罩会盖住标题页，看起来像白屏/点不动。 */
+    if (a === "reload") { try { root.location.reload(); } catch (e0) { } return; }
+    if (a === "home") { closeMask(); stopTimer(); stopBots(); view = "title"; T = null; render(); return; }
+    if (a === "help") { view = "help"; render(); return; }
+    if (a === "about") { view = "about"; render(); return; }
+    if (a === "back") { view = curView(); render(); return; }
+
+    if (a === "resume") {
+      root.WG.save.loadMain().then(function (st) {
+        if (!st) { toast("这台设备上没有存档"); return; }
+        try {
+          S = st;
+          view = phaseMeta(st.phase).v;
+          startTimer();
+          pumpBots();
+          render();
+        } catch (e) {
+          fail("存档读到了，但恢复界面失败：" + (e && e.message ? e.message : e));
+        }
+      })["catch"](function (e) {
+        toast("读档失败");
+        fail("读档失败：" + (e && e.message ? e.message : e));
+      });
+      return;
+    }
+
+    if (a === "tut") { view = "tut"; render(); return; }
+    if (a === "tutgo") {
+      T = { done: {}, got: [] };
+      render();
+      return;
+    }
+    if (a === "tutn") {
+      var ti = U.find(TUT.nodes, id);
+      if (!ti || T.done[id]) { return; }
+      T.done[id] = true;
+      T.got.push(ti.c);
+      root.WG.save.tut(T);
+      render();
+      showSheet('<div class="hd"><h1>' + esc(ti.n) + "</h1></div><p class=\"sub\">" +
+        esc(ti.a) + "</p>", [["知道了", "closeMask"]]);
+      return;
+    }
+    if (a === "tutans") {
+      var pick = parseInt(id, 10);
+      var right = pick === TUT.ans;
+      showSheet('<div class="hd"><h1>' + (right ? "对了" : "不对") + "</h1></div>" +
+        '<p class="sub">' + esc(TUT.why) + "</p>" +
+        '<p class="hint">教程到这儿就结束了。它不会写进你的正片存档，' +
+        "主存档的内容哈希不会因为跑教程而变化。</p>",
+        [["回到标题", "home"]]);
+      T = null;
+      return;
+    }
+
+    /* ---------------- 局域网联机（零服务器） ---------------- */
+    if (a === "net") {
+      if (!root.WGNetGame) { toast("联机模块未加载"); return; }
+      stopTimer(); stopBots(); closeMask();
+      root.WGNetGame.open();
+      return;
+    }
+    if (a === "netjoin") {
+      if (!root.WGNetGame) { return; }
+      root.WGNetGame.startGuest();
+      return;
+    }
+    if (a === "nethostgo") {
+      if (!root.WGNetGame) { return; }
+      var hn = $("#hostname");
+      var o2 = window.__setup || {};
+      root.WGNetGame.startHost(
+        hn && hn.value ? hn.value : "房主",
+        o2.diff || "casual",
+        o2.bots === undefined ? 7 : o2.bots);
+      return;
+    }
+    if (a === "netnewcode") {
+      if (!root.WGNetGame) { return; }
+      root.WGNetGame.newCode();
+      return;
+    }
+    if (a === "netcopy2") {
+      if (!root.WGNetGame) { return; }
+      var rcode = root.WGNetGame.room();
+      if (window.navigator && window.navigator.clipboard && window.navigator.clipboard.writeText) {
+        window.navigator.clipboard.writeText(rcode);
+        toast("房间号已复制：" + rcode);
+      } else {
+        toast("房间号：" + rcode + "（长按选中复制）");
+      }
+      return;
+    }
+    if (a === "netmanual") {
+      if (!root.WGNetGame) { return; }
+      root.WGNetGame.manualOpen();
+      return;
+    }
+    if (a === "netmhost") {
+      if (!root.WGNetGame) { return; }
+      var mh = $("#hostname"), mo = window.__setup || {};
+      root.WGNetGame.manualHost(
+        mh && mh.value ? mh.value : "房主",
+        mo.diff || "casual",
+        mo.bots === undefined ? 7 : mo.bots);
+      return;
+    }
+    if (a === "netmjoin") {
+      if (!root.WGNetGame) { return; }
+      root.WGNetGame.manualJoin();
+      return;
+    }
+    if (a === "netnew") {
+      if (!root.WGNetGame) { return; }
+      root.WGNetGame.newInvite();
+      return;
+    }
+    if (a === "netanswer") {
+      if (!root.WGNetGame) { return; }
+      var ac = $("#anscode");
+      root.WGNetGame.submitAnswer(ac ? ac.value.replace(/\s+/g, "") : "");
+      return;
+    }
+    if (a === "netgo") {
+      if (!root.WGNetGame) { return; }
+      var rc = $("#roomcode"), jn = $("#joinname");
+      if (jn) { root.WGNetGame.setJoinName(jn.value); }
+      root.WGNetGame.joinRoom(rc ? rc.value : "", jn ? jn.value : "");
+      return;
+    }
+    if (a === "netgo2") {
+      if (!root.WGNetGame) { return; }
+      var jc2 = $("#joincode"), jn2 = $("#joinname");
+      if (jn2) { root.WGNetGame.setJoinName(jn2.value); }
+      root.WGNetGame.submitInvite(jc2 ? jc2.value.replace(/\s+/g, "") : "");
+      return;
+    }
+    if (a === "netstart") {
+      if (!root.WGNetGame) { return; }
+      root.WGNetGame.hostStart();
+      return;
+    }
+    if (a === "netleave") {
+      if (!root.WGNetGame) { return; }
+      root.WGNetGame.leave();
+      return;
+    }
+    if (a === "netcopy") {
+      /* 手机浏览器不保证 execCommand 成功，先保证"选中"这件事一定发生：
+         用户长按/点一下就只剩复制。 */
+      var ta = $("[id=\"" + id + "\"]");
+      if (ta && ta.select) { ta.select(); }
+      if (ta && ta.setSelectionRange) { try { ta.setSelectionRange(0, 99999); } catch (e2) {} }
+      toast("已全选，长按复制");
+      return;
+    }
+
+    if (a === "start") {
+      var o = window.__setup || { role: "lin", players: 8, diff: "casual", bots: 7, botLv: 2 };
+      S = root.WG.newState(o);
+      S.botLv = parseInt(o.botLv, 10) || (root.WG.bots ? root.WG.bots.LV_DEFAULT : 2);
+      root.WG.bots.init(S);
+      view = "brief";
+      persist();
+      startTimer();
+      render();
+      return;
+    }
+
+    if (!S) { return; }
+
+    if (a === "go") {
+      S.phase = "explore1"; S.round = 1; S.ap = root.WG.AP;
+      S.apMax = root.WG.AP;
+      view = "explore";
+      root.WG.logEv(S, "system", "phase", "explore1", "");
+      queueBots(1);
+      persist(); startTimer(); render(); return;
+    }
+    if (a === "node") { doNode(id); return; }
+    if (a === "map") { view = "map"; render(); return; }
+    if (a === "go2") {
+      var ar = U.find(AREAS, id);
+      if (!ar) { return; }
+      var lock = areaOpen(ar);
+      if (lock) { toast(lock); return; }
+      S.pos = id;
+      root.WG.logEv(S, "me", "move", id, "");
+      persist();
+      view = "explore";
+      render();
+      return;
+    }
+    if (a === "clues") { view = "clues"; render(); return; }
+    if (a === "log") { view = "log"; render(); return; }
+    if (a === "skip") { stopBots(); advance(); return; }
+    if (a === "next") { advance(); return; }
+
+    if (a === "wall") { doWall(id); return; }
+    if (a === "ask") { doAsk(id); return; }
+
+    if (a === "trade") {
+      /* 一次点击就锁死结局，代价太大：先讲清楚会发生什么，再让他点第二次。 */
+      showSheet('<div class="hd"><h1>接这笔交易，等于选一条结局</h1></div>' +
+        '<p class="sub">沈曼要的是这栋楼的门继续开着。答应她之后，' +
+        "只要没人把 C16 与 C20 都摊到墙上，结局就会走向沉默（E4 修补）。</p>" +
+        '<p class="hint">你不能反悔。想避开它，就得让 C16 或 C20 真的上墙。</p>',
+        [["我再想想", "closeMask"], ["确认接受", "tradeok"]]);
+      return;
+    }
+    if (a === "tradeok") {
+      closeMask();
+      S.traded = true;
+      S.tradeWith = "沉默";
+      root.WG.logEv(S, "me", "trade", "shen", "accept");
+      persist();
+      render();
+      showSheet('<div class="hd"><h1>交易成立</h1></div>' +
+        '<p class="sub">沈曼把手放在桌上，没有点头，也没有摇头。' +
+        "从这一刻起，只要没人把 C16 和 C20 同时摊到墙上，这栋楼就会照常开门。</p>",
+        [["知道了", "closeMask"]]);
+      return;
+    }
+    if (a === "give") { doGive(id); return; }
+
+    if (a === "pier") {
+      S.pierBlocked = true;
+      root.WG.logEv(S, "me", "pier", "blocked", "");
+      persist();
+      render();
+      toast("码头已封锁");
+      return;
+    }
+    if (a === "ships") {
+      S.submitted.C12 = true;
+      S.submitted.C22 = true;
+      root.WG.addKnown(S, "C12", "submit");
+      root.WG.addKnown(S, "C22", "submit");
+      root.WG.logEv(S, "me", "submit", "C12+C22", "pier");
+      persist();
+      render();
+      toast("C12 与 C22 已提交，视同封锁码头");
+      return;
+    }
+
+    if (a === "accuse") { S.accused = id; persist(); render(); return; }
+    if (a === "stance") { S.stance = id; persist(); render(); return; }
+    if (a === "drug") {
+      if (el && el.textContent.indexOf("不是") >= 0) { S.answeredDrug = true; }
+      else { S.answeredDrug = false; }
+      persist();
+      render();
+      return;
+    }
+    if (a === "verdict") { doVerdict(); return; }
+    if (a === "export") { doExport(); return; }
+    if (a === "again") { stopTimer(); stopBots(); S = null; view = "setup"; window.__setup = { role: "lin", players: 8, diff: "casual", bots: 7, botLv: 2 }; render(); return; }
+  }
+
+  function curView() {
+    if (!S) { return "title"; }
+    return phaseMeta(S.phase).v;
+  }
+
+  /* ---------------- 联机层的 UI 出口 ----------------
+     联机规则层（WGNetGame）不碰 DOM，只通过这一组函数改画面。
+     之前这里不存在，导致 root.WGUI 恒为 undefined，联机层所有 UI 调用空转。 */
+  function setS(v) { S = v; }
+  function setView(v) { view = v; }
+  function getView() { return view; }
+  function setClock(ms) {
+    left = (typeof ms === "number" ? ms : 0);
+    if (!timer) { paintClock(); }
+  }
+  function showNode(node, got) {
+    if (!node) { return; }
+    var box = '<div class="hd"><h1>' + esc(node.n || node.i || "") + "</h1>" +
+      '<span class="hint">' + esc(node.t || node.t2 || "") + "</span></div>";
+    box += '<div class="x" style="white-space:pre-wrap;font-size:13.5px">' + esc(node.a || "") + "</div>";
+    if (node.note) { box += '<p class="hint">' + esc(node.note) + "</p>"; }
+    if (got && got.length) {
+      box += '<p class="fl">得到线索</p>';
+      var i, c;
+      for (i = 0; i < got.length; i++) {
+        c = U.find(CLUES, got[i]);
+        box += '<p class="sub">· <b>' + esc(got[i]) + "</b> " + esc(c ? c.n : "") + "</p>";
+      }
+    } else {
+      box += '<p class="hint">没有产出线索，但你知道了一些事。</p>';
+    }
+    showSheet(box, [["知道了", "closeMask"]]);
+  }
+  root.WGUI = {
+    render: render, toast: toast,
+    setS: setS, setView: setView, getView: getView, setClock: setClock,
+    showNode: showNode
+  };
+
+  /* ---------------- 启动 ---------------- */
+  function boot() {
+    try {
+      var st = document.createElement("style");
+      st.type = "text/css";
+      st.appendChild(document.createTextNode(CSS));
+      document.head.appendChild(st);
+      bind();
+      render();
+    } catch (e) {
+      fail(e && e.message ? e.message : "启动失败");
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})(window);
+
+</script>
+
+
+<script>
+/* 雾港旅馆 · 局域网联机核心（ES5，零外部请求）
+   手动握手码：把 SDP 压成一段可复制的短码，双方各复制一次即可直连。
+   不依赖任何信令服务器，也不依赖任何第三方脚本。 */
+(function (root) {
+  "use strict";
+
+  /* ---------------- 连接码压缩表 ---------------- */
+  /* 占位符纪律：只能用 0x01-0x1F 且**必须避开 0x0A(LF) 与 0x0D(CR)**。
+     这两个字符是 SDP 的行分隔符，一旦作为占位符落进正文，
+     按行切分时就会把一条 candidate 劈成两截，候选表静默丢失、
+     连接永远停在 gathering。这里用 \u0014 / \u0015 顶替原来的
+     \u000a / \u000d —— 这是实测出来的坑，不是理论洁癖。 */
+  var TOK = [
+    ["a=candidate:", "\u0001"],
+    [" generation 0", "\u0002"],
+    ["a=fingerprint:sha-256 ", "\u0003"],
+    ["a=ice-ufrag:", "\u0004"],
+    ["a=ice-pwd:", "\u0005"],
+    ["a=setup:", "\u0006"],
+    ["a=sctp-port:", "\u0007"],
+    ["m=application 9 UDP/DTLS/SCTP webrtc-datachannel", "\u0008"],
+    ["a=mid:0", "\u0009"],
+    ["a=ice-options:trickle", "\u0014"],
+    ["a=max-message-size:262144", "\u000b"],
+    ["a=end-of-candidates", "\u000c"],
+    ["a=group:BUNDLE 0", "\u0015"],
+    ["a=msid-semantic: WMS", "\u000e"],
+    [" typ host", "\u000f"],
+    [" typ srflx", "\u0010"],
+    [" udp ", "\u0011"],
+    ["c=IN IP4 0.0.0.0", "\u0012"],
+    ["o=- 0 0 IN IP4 127.0.0.1", "\u0013"]
+  ];
+
+  function b64enc(s) {
+    var abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+    var out = "", i, c1, c2, c3;
+    for (i = 0; i < s.length; i += 3) {
+      c1 = s.charCodeAt(i) & 255;
+      c2 = i + 1 < s.length ? s.charCodeAt(i + 1) & 255 : 0;
+      c3 = i + 2 < s.length ? s.charCodeAt(i + 2) & 255 : 0;
+      out += abc.charAt(c1 >> 2);
+      out += abc.charAt(((c1 & 3) << 4) | (c2 >> 4));
+      out += i + 1 < s.length ? abc.charAt(((c2 & 15) << 2) | (c3 >> 6)) : "";
+      out += i + 2 < s.length ? abc.charAt(c3 & 63) : "";
+    }
+    return out;
+  }
+  function b64dec(s) {
+    var abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+    var map = {}, out = "", i, b = [], pad = 0;
+    for (i = 0; i < abc.length; i++) { map[abc.charAt(i)] = i; }
+    for (i = 0; i < s.length; i++) {
+      if (!Object.prototype.hasOwnProperty.call(map, s.charAt(i))) { continue; }
+      b.push(map[s.charAt(i)]);
+    }
+    for (i = 0; i + 1 < b.length; i += 4) {
+      out += String.fromCharCode((b[i] << 2) | (b[i + 1] >> 4));
+      if (i + 2 < b.length) { out += String.fromCharCode(((b[i + 1] & 15) << 4) | (b[i + 2] >> 2)); }
+      if (i + 3 < b.length) { out += String.fromCharCode(((b[i + 2] & 3) << 6) | b[i + 3]); }
+    }
+    return out;
+  }
+
+  /* 只保留重建连接必需的行，其余丢弃 */
+  function pack(sdp) {
+    var lines = String(sdp).split(/\r?\n/), keep = [], i, L;
+    for (i = 0; i < lines.length; i++) {
+      L = lines[i];
+      if (!L) { continue; }
+      if (L.indexOf("a=candidate:") === 0 || L.indexOf("a=fingerprint:") === 0 ||
+          L.indexOf("a=ice-ufrag:") === 0 || L.indexOf("a=ice-pwd:") === 0 ||
+          L.indexOf("a=setup:") === 0 || L.indexOf("a=sctp-port:") === 0 ||
+          L.indexOf("a=mid:") === 0 || L.indexOf("a=ice-options:") === 0 ||
+          L.indexOf("a=max-message-size:") === 0 || L.indexOf("a=group:") === 0 ||
+          L.indexOf("a=msid-semantic:") === 0 || L.indexOf("m=") === 0 ||
+          L.indexOf("c=") === 0 || L.indexOf("a=end-of-candidates") === 0) {
+        keep.push(L);
+      }
+    }
+    var s = keep.join("\n"), t;
+    for (i = 0; i < TOK.length; i++) {
+      t = TOK[i];
+      /* 上限守卫：替换链一旦自指会把主线程锁死，宁可留个长码也不要卡死 */
+      var gi = 0;
+      while (s.indexOf(t[0]) >= 0 && gi++ < 4000) { s = s.replace(t[0], t[1]); }
+    }
+    return "W1" + b64enc(s);
+  }
+
+  function unpack(code) {
+    var s = String(code || "").replace(/\s+/g, "");
+    if (s.indexOf("W1") !== 0) { return ""; }
+    s = b64dec(s.slice(2));
+    var i;
+    var gj = 0;
+    for (i = TOK.length - 1; i >= 0; i--) {
+      while (s.indexOf(TOK[i][1]) >= 0 && gj++ < 4000) { s = s.replace(TOK[i][1], TOK[i][0]); }
+    }
+    var head = ["v=0", "o=- 0 0 IN IP4 127.0.0.1", "s=-", "t=0 0"];
+    var lines = s.split("\n"), out = [], hasMid = false, j;
+    for (j = 0; j < lines.length; j++) {
+      if (lines[j].indexOf("a=mid:") === 0) { hasMid = true; }
+    }
+    out = out.concat(head);
+    for (j = 0; j < lines.length; j++) {
+      if (lines[j]) { out.push(lines[j]); }
+    }
+    if (!hasMid) { out.push("a=mid:0"); }
+    /* 缺 sctp-port 时补默认值，否则 Chrome 会拒绝这行 m= */
+    var hasSctp = false;
+    for (j = 0; j < out.length; j++) { if (out[j].indexOf("a=sctp-port:") === 0) { hasSctp = true; } }
+    if (!hasSctp) { out.push("a=sctp-port:5000"); }
+    return out.join("\r\n") + "\r\n";
+  }
+
+  /* ---------------- 简易事件总线 ---------------- */
+  var handlers = {};
+  function on(k, fn) { (handlers[k] = handlers[k] || []).push(fn); }
+  function emit(k, v) {
+    var a = handlers[k] || [], i;
+    for (i = 0; i < a.length; i++) { try { a[i](v); } catch (e) {} }
+  }
+
+  /* ---------------- 连接管理 ---------------- */
+  var role = "none";     /* none | host | guest */
+  var links = [];         /* host: [{pc, dc, name, ok}] ; guest: 单条 */
+  var pending = null;    /* host 正在等待回应码的那条 */
+
+  function newPC() {
+    var cfg = { iceServers: [] };
+    return new root.RTCPeerConnection(cfg);
+  }
+
+  function waitIce(pc, cb) {
+    var done = false;
+    function fin() {
+      if (done) { return; }
+      done = true;
+      cb(pc.localDescription ? pc.localDescription.sdp : "");
+    }
+    if (pc.iceGatheringState === "complete") { setTimeout(fin, 0); return; }
+    pc.onicegatheringstatechange = function () {
+      if (pc.iceGatheringState === "complete") { fin(); }
+    };
+    setTimeout(fin, 3500);   /* 局域网通常 200ms 内收齐，3.5s 是兜底 */
+  }
+
+  function wire(dc, meta) {
+    dc.onopen = function () {
+      meta.ok = true;
+      emit("status", statusAll());
+      emit("open", meta);
+    };
+    dc.onclose = function () {
+      meta.ok = false;
+      emit("status", statusAll());
+      emit("close", meta);
+    };
+    dc.onerror = function () { meta.ok = false; emit("status", statusAll()); };
+    dc.onmessage = function (ev) {
+      var m = null;
+      try { m = JSON.parse(ev.data); } catch (e) { return; }
+      if (!m || !m.t) { return; }
+      m._from = meta;
+      emit("msg", m);
+    };
+    /* 断线重连不做自动，交给 UI 提示，避免静默失败 */
+  }
+
+  function statusAll() {
+    var n = 0, i;
+    for (i = 0; i < links.length; i++) { if (links[i].ok) { n++; } }
+    return { role: role, count: n, total: links.length, names: names() };
+  }
+  function names() {
+    var a = [], i;
+    for (i = 0; i < links.length; i++) { if (links[i].ok) { a.push(links[i].name || "玩家"); } }
+    return a;
+  }
+
+  /* --- 房主：生成邀请码 --- */
+  function hostCreate(name, cb) {
+    role = "host";
+    var pc = newPC();
+    var meta = { pc: pc, dc: null, name: "", ok: false };
+    var dc = pc.createDataChannel("wg", { ordered: true });
+    meta.dc = dc;
+    wire(dc, meta);
+    pc.onconnectionstatechange = function () {
+      if (pc.connectionState === "failed" || pc.connectionState === "closed") {
+        meta.ok = false;
+        emit("status", statusAll());
+      }
+    };
+    pending = meta;
+    pc.createOffer().then(function (o) {
+      return pc.setLocalDescription(o);
+    }).then(function () {
+      waitIce(pc, function (sdp) {
+        links.push(meta);
+        cb(pack(sdp));
+      });
+    })["catch"](function (e) { cb(""); emit("error", "生成邀请码失败：" + e.message); });
+  }
+
+  /* --- 房主：贴入玩家的回应码 --- */
+  function hostAccept(code) {
+    var sdp = unpack(code);
+    if (!sdp) { emit("error", "回应码无效"); return false; }
+    if (!pending) { emit("error", "没有等待中的连接"); return false; }
+    pending.pc.setRemoteDescription({ type: "answer", sdp: sdp })["catch"](function (e) {
+      emit("error", "连接失败：" + e.message);
+    });
+    return true;
+  }
+
+  /* --- 玩家：贴入邀请码，拿到回应码 --- */
+  function guestJoin(code, name, cb) {
+    role = "guest";
+    var sdp = unpack(code);
+    if (!sdp) { cb("", "邀请码无效"); return; }
+    var pc = newPC();
+    var meta = { pc: pc, dc: null, name: name || "玩家", ok: false };
+    links = [meta];
+    pc.ondatachannel = function (ev) {
+      meta.dc = ev.channel;
+      wire(ev.channel, meta);
+    };
+    pc.onconnectionstatechange = function () {
+      if (pc.connectionState === "failed" || pc.connectionState === "closed") {
+        meta.ok = false;
+        emit("status", statusAll());
+      }
+    };
+    pc.setRemoteDescription({ type: "offer", sdp: sdp }).then(function () {
+      return pc.createAnswer();
+    }).then(function (a) {
+      return pc.setLocalDescription(a);
+    }).then(function () {
+      waitIce(pc, function (localSdp) { cb(pack(localSdp), ""); });
+    })["catch"](function (e) { cb("", "握手失败：" + e.message); });
+  }
+
+  /* --- 发送 --- */
+  function send(msg) {
+    var s = JSON.stringify(msg), i, n = 0;
+    for (i = 0; i < links.length; i++) {
+      if (links[i].ok && links[i].dc && links[i].dc.readyState === "open") {
+        try { links[i].dc.send(s); n++; } catch (e) {}
+      }
+    }
+    return n;
+  }
+
+  /* 只发给某一条连接（房主给单个玩家回执用） */
+  function sendOne(meta, msg) {
+    if (!meta || !meta.dc || meta.dc.readyState !== "open") { return false; }
+    try { meta.dc.send(JSON.stringify(msg)); return true; } catch (e) { return false; }
+  }
+
+  function reset() {
+    var i;
+    for (i = 0; i < links.length; i++) {
+      try { links[i].dc && links[i].dc.close(); } catch (e) {}
+      try { links[i].pc.close(); } catch (e) {}
+    }
+    links = [];
+    pending = null;
+    role = "none";
+    guests = {};
+    /* handlers 必须一起清：startGuest 与 joinRoom 各自 on("open") 一次，
+       不清就会累积成多个回调，同一条连接被当成两个玩家敲两次门。 */
+    handlers = {};
+    sigStop();
+  }
+
+  /* ---------------- 房间号信令（公共中转，只在联机模式启用） ----------------
+     WebRTC 无法凭一个号码自己找到对端，必须先交换一次 SDP。这里用 ntfy.sh
+     的公开 topic 承担这一步：房主生成 6 位房间号 -> 双方订阅同一 topic ->
+     互换 offer/answer -> 建立 DataChannel。之后所有对局消息都走两台设备直连，
+     中转只承载几百字节的握手信息。单机模式不会执行到这段代码。 */
+  var SIG = "https://ntfy.sh/";
+  var sigES = null, sigTopic = "", sigRoom = "";
+  var guests = {};
+  var myGid = "";
+  var gidSeed = 0;
+
+  function rnd(n) {
+    var s = "", a = "abcdefghijkmnpqrstuvwxyz23456789", i;
+    gidSeed = (gidSeed + 1) % 97;
+    for (i = 0; i < n; i++) { s += a.charAt(Math.floor(Math.random() * a.length)); }
+    return s + gidSeed;
+  }
+  function roomTopic(room) {
+    return "wghotel2" + String(room || "").replace(/[^0-9a-zA-Z]/g, "");
+  }
+  function sigStop() {
+    if (sigES) { try { sigES.close(); } catch (e) {} }
+    sigES = null; sigTopic = "";
+  }
+  function sigStart(room, fn) {
+    sigStop();
+    sigRoom = String(room || "");
+    sigTopic = roomTopic(room);
+    /* since 挡掉历史缓存：ntfy 会把 topic 里近期的旧消息重放一遍，
+       重放会让房主收到上一局的敲门、或者让玩家收到别人的 offer。 */
+    var since = Math.floor(new Date().getTime() / 1000) - 2;
+    var es = new root.EventSource(SIG + sigTopic + "/sse?since=" + since);
+    es.onmessage = function (ev) {
+      var d = null, m = null;
+      try { d = JSON.parse(ev.data); } catch (e1) { return; }
+      if (!d || d.event !== "message" || !d.message) { return; }
+      try { m = JSON.parse(d.message); } catch (e2) { return; }
+      if (!m || !m.t) { return; }
+      try { fn(m); } catch (e3) {}
+    };
+    sigES = es;
+  }
+  function sigSend(obj) {
+    if (!sigTopic) { return; }
+    try {
+      var x = new root.XMLHttpRequest();
+      x.open("POST", SIG + sigTopic, true);
+      x.setRequestHeader("Content-Type", "text/plain");
+      x.send(JSON.stringify(obj));
+    } catch (e) {}
+  }
+
+  /* --- 房主：开房，等人敲门 --- */
+  function hostOpen(room) {
+    role = "host";
+    guests = {};
+    sigStart(room, function (m) {
+      if (m.t === "hi") { offerTo(m.gid, m.name); return; }
+      if (m.t === "an") { answerFrom(m.gid, m.sdp); return; }
+    });
+  }
+
+  function offerTo(gid, name) {
+    gid = String(gid || "");
+    if (!gid) { return; }
+    var meta = guests[gid];
+    if (meta && !meta.fail) {
+      /* 重复敲门：玩家可能因为订阅晚了一步没收到上一条 offer，这里补发一次。
+         不补发的话，双方会互相等到超时，表现为"一直在转圈"。 */
+      if (meta.offer && !meta.ok) { sigSend({ t: "of", gid: gid, sdp: meta.offer }); }
+      return;
+    }
+    var pc = newPC();
+    meta = { pc: pc, dc: null, name: name || "玩家", ok: false, gid: gid, fail: false };
+    guests[gid] = meta;
+    var dc = pc.createDataChannel("wg", { ordered: true });
+    meta.dc = dc;
+    wire(dc, meta);
+    pc.onconnectionstatechange = function () {
+      if (pc.connectionState === "failed" || pc.connectionState === "closed") {
+        meta.ok = false; meta.fail = true;
+        emit("status", statusAll());
+      }
+    };
+    links.push(meta);
+    pc.createOffer().then(function (o) {
+      return pc.setLocalDescription(o);
+    }).then(function () {
+      waitIce(pc, function (sdp) {
+        meta.offer = pack(sdp);
+        sigSend({ t: "of", gid: gid, sdp: meta.offer });
+      });
+    })["catch"](function (e) { meta.fail = true; emit("error", "生成连接信息失败：" + e.message); });
+  }
+
+  function answerFrom(gid, code) {
+    var meta = guests[String(gid || "")];
+    if (!meta) { return; }
+    var sdp = unpack(code || "");
+    if (!sdp) { return; }
+    meta.pc.setRemoteDescription({ type: "answer", sdp: sdp })["catch"](function (e) {
+      emit("error", "连接失败：" + e.message);
+    });
+  }
+
+  /* --- 玩家：拿房间号找房主 --- */
+  function guestFind(room, name, cb) {
+    role = "guest";
+    myGid = rnd(6);
+    var fin = false, tries = 0, hb = null;
+    function end(msg) {
+      if (fin) { return; }
+      fin = true;
+      if (hb) { clearInterval(hb); }
+      if (msg) { cb(msg); }
+    }
+    sigStart(room, function (m) {
+      if (fin || m.t !== "of" || String(m.gid) !== myGid) { return; }
+      fin = true;
+      if (hb) { clearInterval(hb); }
+      var sdp = unpack(m.sdp || "");
+      if (!sdp) { cb("房主发来的连接信息坏了，让他重开一次房间"); return; }
+      var pc = newPC();
+      var meta = { pc: pc, dc: null, name: name || "玩家", ok: false };
+      links = [meta];
+      pc.ondatachannel = function (ev) { meta.dc = ev.channel; wire(ev.channel, meta); };
+      pc.onconnectionstatechange = function () {
+        if (pc.connectionState === "failed" || pc.connectionState === "closed") {
+          meta.ok = false;
+          emit("status", statusAll());
+        }
+      };
+      pc.setRemoteDescription({ type: "offer", sdp: sdp }).then(function () {
+        return pc.createAnswer();
+      }).then(function (a) {
+        return pc.setLocalDescription(a);
+      }).then(function () {
+        waitIce(pc, function (local) { sigSend({ t: "an", gid: myGid, sdp: pack(local) }); });
+      })["catch"](function (e) { cb("握手失败：" + e.message); });
+    });
+    function hi() { sigSend({ t: "hi", gid: myGid, name: name || "玩家" }); }
+    hi();
+    hb = setInterval(function () {
+      if (fin) { clearInterval(hb); return; }
+      tries++;
+      if (tries > 6) { end("没找到这个房间：核对房间号，或者让房主重开一次"); return; }
+      hi();
+    }, 2600);
+    setTimeout(function () { end("没找到这个房间：核对房间号，或者让房主重开一次"); }, 21000);
+  }
+
+  root.WGNet = {
+    on: on, emit: emit, hostCreate: hostCreate, hostAccept: hostAccept,
+    guestJoin: guestJoin, send: send, sendOne: sendOne, reset: reset, names: names,
+    status: statusAll, role: function () { return role; },
+    pack: pack, unpack: unpack, links: function () { return links; },
+    hostOpen: hostOpen, guestFind: guestFind, roomTopic: roomTopic,
+    room: function () { return sigRoom; }
+  };
+})(window);
+</script>
+<script>
+/* 雾港旅馆 · 联机规则层（ES5）
+   拓扑：房主权威星型（房主 ↔ 7 人）。房主持有唯一权威状态，
+   每个真人席位有自己的行动点池、已搜表与私有线索；
+   团队已知只能由上墙 / 系统推送 / 会议公开说出产生（8.1 三态合并）。
+   网络层只做“把谁的话送到谁那里”，判定全在房主本地完成。 */
+(function (root) {
+  "use strict";
+
+  var U = root.WG.util;
+  var AP = root.WG.AP || 5;
+
+  var mode = "solo";      /* solo | host | client */
+  var me = "p0";
+  var A = null;           /* 房主权威状态 */
+  var phase = "idle";     /* 大厅状态机 */
+  var invite = "";        /* 房主当前邀请码 */
+  var answer = "";        /* 玩家回应码 */
+  var pendingSeat = null; /* 房主：等待回应码的那条连接 */
+  var joinName = "";
+  var errMsg = "";
+  var leftMs = 0;
+  var lastMsg = "";
+  var hostTimer = null;
+  var botTimer = null;
+  var roomCode = "";      /* 当前房间号（6 位数字） */
+  var manual = false;     /* 是否走断网备用的手工握手码 */
+  var assigned = {};      /* 已派出去的身份：sid -> role，重建房间时保持不变 */
+
+  var CARRY = { lin: ["C06"], xu: ["C13", "C15"], luo: ["C14"] };
+  var DROP6 = ["xu", "luo"], DROP7 = ["luo"];
+
+  function H() { return root.WGUI; }
+  function rerender() { var u = H(); if (u) { u.render(); } }
+  function say(m) { var u = H(); if (u) { u.toast(m); } }
+  function esc(s) { return U.esc(s); }
+
+  function phaseList() { return root.WG.PHASES || []; }
+  function metaOf(k) {
+    var p = phaseList(), i;
+    for (i = 0; i < p.length; i++) { if (p[i].k === k) { return p[i]; } }
+    return p[0];
+  }
+
+  /* ---------------- 房间构建 ---------------- */
+  /* people: [{sid, name, role}] 第 0 个是房主 */
+  function buildRoom(people, opt) {
+    opt = opt || {};
+    var players = people.length + (opt.bots === undefined ? 0 : opt.bots);
+    if (players < 6) { players = 6; }
+    if (players > 8) { players = 8; }
+    /* newState 会把"我"的随身线索直接写进全局 known/held（单机里"我"就是唯一真人，
+       这是对的）。联机里它只代表房主一个人，必须立刻把这三样清空，
+       随身线索只留在 seatHeld[sid] 里，否则其他玩家开局就能看到房主的私密线索。 */
+    var st = root.WG.newState({ role: people[0].role || "lin", players: players, diff: opt.diff || "casual", bots: players - people.length });
+    st.known = {};
+    st.held = {};
+    st.done = {};
+    st.wall = {};
+    st.iq = {};
+    st.pub = {};
+    st.given = {};
+    st.accused = "";
+    st.stance = "";
+    st.answeredDrug = false;
+    var drop = players === 6 ? DROP6 : (players === 7 ? DROP7 : []);
+    var pool = [], i, j, R = root.WG.ROLES || [];
+    for (i = 0; i < R.length; i++) {
+      if (drop.indexOf(R[i].id) < 0) { pool.push(R[i]); }
+    }
+    var used = {}, seats = [];
+    for (i = 0; i < people.length; i++) {
+      var rr = people[i].role;
+      if (!inPool(pool, rr) || used[rr]) {
+        rr = randFree(pool, used);
+      }
+      used[rr] = 1;
+      seats.push({ id: people[i].sid, role: rr, name: people[i].name || ("玩家" + (i + 1)), bot: false, online: true });
+    }
+    var bi = 0;
+    for (i = 0; i < pool.length; i++) {
+      if (used[pool[i].id]) { continue; }
+      bi++;
+      seats.push({ id: "b" + bi, role: pool[i].id, name: pool[i].name + "（AI）", bot: true, online: true });
+    }
+    st.seats = seats;
+    st.players = pool.length;
+    st.diff = opt.diff || "casual";
+    st.net = true;
+    st.botLv = opt.botLv || 2;
+    st.seatBud = {};
+    st.seatHeld = {};
+    st.seatWall = {};
+    st.seatIq = {};
+    st.seatAccused = {};
+    st.seatStance = {};
+    st.seatDrug = {};
+    st.seatGiven = {};
+    st.wallLog = {};
+    for (i = 0; i < seats.length; i++) {
+      if (seats[i].bot) { continue; }
+      st.seatBud[seats[i].id] = { ap: AP, done: {} };
+      st.seatHeld[seats[i].id] = {};
+      st.seatWall[seats[i].id] = {};
+      st.seatIq[seats[i].id] = {};
+      st.seatAccused[seats[i].id] = "";
+      st.seatStance[seats[i].id] = "";
+      st.seatDrug[seats[i].id] = false;
+      grantCarry(st, seats[i].id, seats[i].role);
+    }
+    if (root.WG.bots && root.WG.bots.init) { root.WG.bots.init(st); }
+    st.phase = "brief"; st.round = 0; st.pos = "A1";
+    syncAssigned(st);
+    return st;
+  }
+  function inPool(pool, id) {
+    var i; for (i = 0; i < pool.length; i++) { if (pool[i].id === id) { return true; } } return false;
+  }
+  function firstFree(pool, used) {
+    var i; for (i = 0; i < pool.length; i++) { if (!used[pool[i].id]) { return pool[i].id; } } return pool[0].id;
+  }
+  /* 随机取一个还没被占的身份。房号房间模式下身份全部由系统发，
+     玩家不能自选，所以这里一律用随机，而不是按表顺序取第一个空位。 */
+  function randFree(pool, used) {
+    var cand = [], i;
+    for (i = 0; i < pool.length; i++) { if (!used[pool[i].id]) { cand.push(pool[i].id); } }
+    if (!cand.length) { return pool[0].id; }
+    return cand[Math.floor(Math.random() * cand.length)];
+  }
+  function randFreeRole(taken) {
+    var R = root.WG.ROLES || [], cand = [], i;
+    for (i = 0; i < R.length; i++) { if (!taken[R[i].id]) { cand.push(R[i].id); } }
+    if (!cand.length) { return ""; }
+    return cand[Math.floor(Math.random() * cand.length)];
+  }
+  /* 已经发出去的身份记在 assigned 里。房间每进一个人都会重建一次座位表，
+     若不记住，房主和先到的人会被重新抽一次身份，等于中途换了个人。 */
+  function syncAssigned(st) {
+    if (!st || !st.seats) { return; }
+    var i;
+    for (i = 0; i < st.seats.length; i++) {
+      if (!st.seats[i].bot) { assigned[st.seats[i].id] = st.seats[i].role; }
+    }
+  }
+  function grantCarry(st, sid, role) {
+    var list = CARRY[role] || [], i, id;
+    for (i = 0; i < list.length; i++) {
+      id = list[i];
+      st.seatHeld[sid][id] = true;
+      st.seatHeld[sid][id + "_src"] = "随身";
+    }
+  }
+
+  function seatOf(st, sid) {
+    var i; for (i = 0; i < st.seats.length; i++) { if (st.seats[i].id === sid) { return st.seats[i]; } } return null;
+  }
+  function budOf(st, sid) {
+    if (!st.seatBud[sid]) { st.seatBud[sid] = { ap: AP, done: {} }; }
+    return st.seatBud[sid];
+  }
+
+  /* ---------------- 投影（每人只看到自己该看的） ---------------- */
+  function view(st, sid) {
+    var held = st.seatHeld[sid] || {}, bud = budOf(st, sid);
+    var known = {}, k;
+    for (k in st.known) { if (Object.prototype.hasOwnProperty.call(st.known, k)) { known[k] = true; } }
+    for (k in held) {
+      if (k.indexOf("_") < 0) { known[k] = true; }
+    }
+    var seat = seatOf(st, sid);
+    var out = {
+      version: st.version, sessionId: st.sessionId, net: true, sid: sid,
+      players: st.players, diff: st.diff,
+      phase: st.phase, round: st.round,
+      myRole: seat ? seat.role : "lin",
+      seats: st.seats,
+      ap: bud.ap, apMax: AP,
+      pos: st.pos,
+      known: known, held: held, done: bud.done,
+      wall: st.seatWall[sid] || {}, wallLog: st.wallLog || {},
+      pub: st.pub || {}, given: (st.seatGiven && st.seatGiven[sid]) || {},
+      iq: st.seatIq[sid] || {},
+      accused: st.seatAccused[sid] || "", stance: st.seatStance[sid] || "",
+      flags: st.flags, extra: st.extra,
+      traded: st.traded, pierBlocked: st.pierBlocked, submitted: st.submitted,
+      answeredDrug: !!st.seatDrug[sid], netLive: true,
+      botSays: st.botSays || {},
+      log: (st.log || []).slice(-70),
+      started: st.started, endedAt: st.endedAt || ""
+    };
+    if (st.phase === "ending") {
+      out.result = st.result;
+      out.botActions = st.botActions || [];
+      out.final = { accuse: st.finalAccuse || "", stance: st.finalStance || "" };
+    }
+    return out;
+  }
+
+  /* ---------------- 动作落地（房主侧） ---------------- */
+  function apply(st, sid, act) {
+    var seat = seatOf(st, sid);
+    if (!seat || seat.bot) { return { ok: false, why: "no-seat" }; }
+    if (!act || !act.t) { return { ok: false, why: "bad-act" }; }
+    var bud = budOf(st, sid), i;
+
+    if (act.t === "move") {
+      var why = root.WG.areaLocked(st, act.i);
+      if (why) { return { ok: false, why: why, toast: lockText(why) }; }
+      st.pos = act.i;
+      root.WG.logEv(st, sid, "move", act.i, "");
+      return { ok: true };
+    }
+
+    if (act.t === "search") {
+      var res = root.WG.searchNode(st, act.i, bud);
+      if (!res.ok) {
+        if (res.why === "no-ap") { return { ok: false, why: "no-ap", toast: "行动点不够了" }; }
+        if (res.why === "need-map") { return { ok: false, why: "need-map", toast: "还差点什么：得先找到那张地图" }; }
+        return { ok: false, why: res.why };
+      }
+      var got = [];
+      for (i = 0; i < (res.got || []).length; i++) {
+        var cid = res.got[i];
+        if (!st.seatHeld[sid][cid]) {
+          st.seatHeld[sid][cid] = true;
+          st.seatHeld[sid][cid + "_src"] = act.i;
+          got.push(cid);
+        }
+      }
+      root.WG.logEv(st, sid, "search", act.i, got.join("+"));
+      return { ok: true, got: got, node: res.node };
+    }
+
+    if (act.t === "wall") {
+      var key = "m" + st.round;
+      if (st.seatWall[sid][key]) { return { ok: false, why: "already" }; }
+      if (!st.seatHeld[sid][act.i]) { return { ok: false, why: "not-held" }; }
+      st.seatWall[sid][key] = act.i;
+      root.WG.addKnown(st, act.i, "wall:" + sid);
+      st.wallLog[key] = st.wallLog[key] || [];
+      st.wallLog[key].push(act.i);
+      root.WG.logEv(st, sid, "wall", act.i, key);
+      return { ok: true, wall: act.i };
+    }
+
+    if (act.t === "ask") {
+      if (st.seatIq[sid][act.i]) { return { ok: false, why: "already" }; }
+      st.seatIq[sid][act.i] = true;
+      root.WG.logEv(st, sid, "ask", act.i, "yesno");
+      return { ok: true };
+    }
+
+    if (act.t === "accuse") { st.seatAccused[sid] = act.i || ""; root.WG.logEv(st, sid, "accuse", act.i, ""); return { ok: true }; }
+    if (act.t === "stance") { st.seatStance[sid] = act.i || ""; root.WG.logEv(st, sid, "stance", act.i, ""); return { ok: true }; }
+    if (act.t === "drug") { st.seatDrug[sid] = !!act.i; root.WG.logEv(st, sid, "drug", act.i ? "notkill" : "kill", ""); return { ok: true }; }
+
+    if (act.t === "shared") {
+      if (act.k === "pier") { st.pierBlocked = true; root.WG.logEv(st, sid, "pier", "blocked", ""); return { ok: true, toast: "码头已封锁" }; }
+      if (act.k === "ships") {
+        st.submitted.C12 = true; st.submitted.C22 = true;
+        root.WG.addKnown(st, "C12", "submit"); root.WG.addKnown(st, "C22", "submit");
+        root.WG.logEv(st, sid, "submit", "C12+C22", "pier");
+        return { ok: true, toast: "C12 与 C22 已提交，视同封锁码头" };
+      }
+      if (act.k === "trade") {
+        st.traded = true; st.tradeWith = "沉默";
+        root.WG.logEv(st, sid, "trade", "shen", "accept");
+        return { ok: true };
+      }
+      if (act.k === "give") {
+        if (!st.seatHeld[sid][act.i]) { return { ok: false, why: "not-held" }; }
+        if (!st.seatGiven) { st.seatGiven = {}; }
+        if (!st.seatGiven[sid]) { st.seatGiven[sid] = {}; }
+        st.seatGiven[sid][act.i] = true;
+        root.WG.logEv(st, sid, "give", act.i, "hall");
+        return { ok: true };
+      }
+    }
+    return { ok: false, why: "unknown-act" };
+  }
+
+  function lockText(why) {
+    if (why.indexOf("round:") === 0) { return "第 " + why.slice(6) + " 轮才开放"; }
+    if (why === "cellarKey") { return "铁门锁着：需要餐车夹层里的钥匙"; }
+    if (why === "attic") { return "封条未开：只能从阁楼天窗下来"; }
+    if (why === "noEntry") { return "没有入口：得先找到后窗或老井"; }
+    if (why === "needMap") { return "找不到上去的路：需要那张手绘地图"; }
+    if (why === "need-code") { return "保险柜锁着：需要 0814 这组密码"; }
+    if (why === "need-two") { return "一个人拉不动：得再找一个在场的人"; }
+    if (why === "need-door") { return "301 反锁着：得先破门（B3-01）"; }
+    return "进不去";
+  }
+
+  /* ---------------- 终局聚合 ----------------
+     指认与立场按真人票数取多数（弃权不计），平票时房主一票决定。
+     团队已知、质询、终局问答取并集——这是一支队伍的成绩。 */
+  function aggregate(st) {
+    var known = {}, k, iq = {}, drug = false, i, s, sid;
+    for (k in st.known) { if (Object.prototype.hasOwnProperty.call(st.known, k)) { known[k] = true; } }
+    for (sid in st.seatHeld) {
+      if (!Object.prototype.hasOwnProperty.call(st.seatHeld, sid)) { continue; }
+      for (k in st.seatHeld[sid]) { if (k.indexOf("_") < 0) { known[k] = true; } }
+    }
+    for (sid in st.seatIq) {
+      if (!Object.prototype.hasOwnProperty.call(st.seatIq, sid)) { continue; }
+      for (k in st.seatIq[sid]) { if (st.seatIq[sid][k]) { iq[k] = true; } }
+    }
+    for (sid in st.seatDrug) {
+      if (Object.prototype.hasOwnProperty.call(st.seatDrug, sid) && st.seatDrug[sid]) { drug = true; }
+    }
+    var acc = tally(st.seatAccused), sta = tally(st.seatStance);
+    /* 房主自己的那一票：房主席位通常就是 p0，但也用 sid 兜一层 */
+    var hostSid = (st.seats && st.seats[0] && !st.seats[0].bot) ? st.seats[0].id : "p0";
+    st.finalAccuse = pick(acc, st.seatAccused ? st.seatAccused[hostSid] : "");
+    st.finalStance = pick(sta, st.seatStance ? st.seatStance[hostSid] : "");
+    return {
+      known: known, diff: st.diff, players: st.players,
+      accused: st.finalAccuse || "", stance: st.finalStance || "",
+      submitted: st.submitted, traded: st.traded,
+      pierBlocked: st.pierBlocked, iq: iq, answeredDrug: drug
+    };
+  }
+  function tally(map) {
+    var out = {}, k, v;
+    for (k in map) {
+      if (!Object.prototype.hasOwnProperty.call(map, k)) { continue; }
+      v = map[k];
+      if (!v) { continue; }
+      out[v] = (out[v] || 0) + 1;
+    }
+    return out;
+  }
+  /* 平票规则：房主自己那一票优先；房主弃权则取字典序靠前者（结果可复现，不靠随机）。
+     hostVote 必须由调用方显式传入——之前这里连着给局部变量赋 null，
+     导致"房主一票决定权"是死代码，实际总是落到字典序。 */
+  function pick(counts, hostVote) {
+    var k, best = "", bn = 0, tie = false, ks = [];
+    for (k in counts) {
+      if (!Object.prototype.hasOwnProperty.call(counts, k)) { continue; }
+      ks.push(k);
+      if (counts[k] > bn) { bn = counts[k]; best = k; tie = false; }
+      else if (counts[k] === bn && bn > 0) { tie = true; }
+    }
+    if (bn === 0) { return ""; }
+    if (!tie) { return best; }
+    if (hostVote && counts[hostVote] === bn) { return hostVote; }
+    ks.sort();
+    for (k = 0; k < ks.length; k++) {
+      if (counts[ks[k]] === bn) { return ks[k]; }
+    }
+    return best;
+  }
+
+  /* ---------------- 房主：阶段推进 ---------------- */
+  function nextPhase() {
+    var p = phaseList(), i, cur = 0;
+    for (i = 0; i < p.length; i++) { if (p[i].k === A.phase) { cur = i; } }
+    if (cur >= p.length - 1) { return; }
+    var nx = p[cur + 1];
+    A.phase = nx.k;
+    if (nx.round && nx.round !== A.round) {
+      A.round = nx.round;
+      var sid2;
+      for (sid2 in A.seatBud) {
+        if (Object.prototype.hasOwnProperty.call(A.seatBud, sid2)) { A.seatBud[sid2].ap = AP; }
+      }
+    }
+    if (root.WG.areaLocked) { /* noop，门禁按 A.round 实时算 */ }
+    if (nx.v === "meet") { meetEntrance(nx.round); }
+    if (nx.k !== "ending") { root.WG.logEv(A, "system", "phase", nx.k, ""); }
+    if (nx.v === "explore") { queueBotsFor(nx.round); }
+    leftMs = metaOf(nx.k).sec;
+    return nx;
+  }
+
+  function meetEntrance(round) {
+    var P = root.WG.PUSHES || [], i, cur = null;
+    for (i = 0; i < P.length; i++) { if (P[i].p === round) { cur = P[i]; } }
+    if (cur) {
+      root.WG.logEv(A, "system", "push", "m" + round, cur.x);
+      if (cur.c) { root.WG.addKnown(A, cur.c, "push"); }
+    }
+    /* AI 席位各上墙一条（团队才拿得到） */
+    if (root.WG.bots) { root.WG.bots.roundWall(A, round); }
+    /* AI 陈述只生成一次 */
+    A.botSays = A.botSays || {};
+    var key = "m" + round;
+    if (!A.botSays[key]) {
+      var out = {}, j, s, refs;
+      for (j = 0; j < A.seats.length; j++) {
+        s = A.seats[j];
+        if (!s.bot) { continue; }
+        refs = [];
+        out[s.id] = root.WG.bots.statement(A, s.id, round, refs);
+        for (i = 0; i < refs.length; i++) {
+          if (refs[i] && !A.known[refs[i]]) { root.WG.addKnown(A, refs[i], "ai_say:" + s.id); }
+        }
+      }
+      A.botSays[key] = out;
+    }
+  }
+
+  function queueBotsFor(round) {
+    if (!root.WG.bots) { return; }
+    A.botQ = [];
+    root.WG.bots.queueRound(A, round);
+    pumpBots();
+  }
+  function pumpBots() {
+    if (!A || !A.botQ || !A.botQ.length) { return; }
+    if (botTimer) { return; }
+    var d = A.botQ[0] && A.botQ[0].delay ? A.botQ[0].delay : 1200;
+    botTimer = setTimeout(function () {
+      botTimer = null;
+      if (!A) { return; }
+      if (A.botQ && A.botQ.length) { root.WG.bots.step(A); }
+      broadcast();
+      pumpBots();
+    }, Math.max(16, d));
+  }
+  function stopBots() { if (botTimer) { clearTimeout(botTimer); botTimer = null; } }
+
+  /* ---------------- 房主：计时 ---------------- */
+  function startClock() {
+    stopClock();
+    hostTimer = setInterval(function () {
+      leftMs -= 1;
+      if (leftMs <= 0) {
+        leftMs = 0;
+        stopClock();
+        nextPhase();
+        broadcast();
+        startClock();
+        return;
+      }
+      broadcastLight();
+    }, 1000);
+  }
+  function stopClock() { if (hostTimer) { clearInterval(hostTimer); hostTimer = null; } }
+
+  /* ---------------- 广播 ---------------- */
+  function broadcast() {
+    if (mode !== "host" || !A) { return; }
+    var links = root.WGNet.links(), i, link, sid;
+    for (i = 0; i < links.length; i++) {
+      link = links[i];
+      if (!link.ok || !link.sid) { continue; }
+      sid = link.sid;
+      root.WGNet.sendOne(link, { t: "state", left: leftMs, s: view(A, sid), names: onlineNames() });
+    }
+    syncSelf();
+  }
+  function broadcastLight() {
+    if (mode !== "host" || !A) { return; }
+    var links = root.WGNet.links(), i, link;
+    for (i = 0; i < links.length; i++) {
+      link = links[i];
+      if (!link.ok || !link.sid) { continue; }
+      root.WGNet.sendOne(link, { t: "tick", left: leftMs });
+    }
+    var u = H();
+    if (u) { u.setClock(leftMs); }
+  }
+  function onlineNames() {
+    var a = [], i, s;
+    if (!A) { return a; }
+    for (i = 0; i < A.seats.length; i++) {
+      s = A.seats[i];
+      if (!s.bot) { a.push(s.name); }
+    }
+    return a;
+  }
+  function syncSelf() {
+    var u = H();
+    if (u && A) { u.setS(view(A, me)); }
+  }
+
+  /* ---------------- 房主：本机动作 ---------------- */
+  function hostAct(act) {
+    var r = apply(A, me, act);
+    if (!r.ok) {
+      if (r.toast) { say(r.toast); }
+      return r;
+    }
+    if (r.got && r.got.length) {
+      var msg = [], i;
+      for (i = 0; i < r.got.length; i++) { msg.push(r.got[i]); }
+      if (msg.length) { say("得到 " + msg.join("、")); }
+    }
+    if (r.toast) { say(r.toast); }
+    if (r.node) { nodeSheet(r); }
+    broadcast();
+    rerender();
+    return r;
+  }
+
+  /* ---------------- 客户端收到状态 ---------------- */
+  function onState(msg) {
+    if (mode !== "client") { return; }
+    if (typeof msg.left === "number") { leftMs = msg.left; }
+    var u = H();
+    if (u) {
+      u.setS(msg.s);
+      u.setClock(msg.left);
+      var v = msg.s.phase === "ending" ? "ending"
+        : (metaOf(msg.s.phase) ? metaOf(msg.s.phase).v : "explore");
+      if (u.getView() !== v) { u.setView(v); }
+      u.render();
+    }
+  }
+
+  /* ---------------- 客户端发动作 ---------------- */
+  function clientAct(act) {
+    root.WGNet.send({ t: "act", a: act });
+    lastMsg = "已发送";
+  }
+
+  /* 视图层把所有游戏动作交给这里；返回 true 表示已接管 */
+  /* 搜证后把节点正文推给发起人。单机里正文是本地 showSheet 弹出来的，
+     联机里如果只回 "得到 C10"，玩家就永远读不到这段现场描述——
+     信息量被砍掉，等于把线索废了一半。 */
+  function nodeSheet(r) {
+    var u = H();
+    if (!u || !u.showNode) { return; }
+    u.showNode(r.node, r.got || []);
+  }
+
+  function intercept(a, id) {
+    if (mode === "solo") { return false; }
+    /* 联机态下这些动作会掉回本地单机逻辑（改界面的 S、写单机存档），
+       结果是一边联机一边把存档写坏。统一挡掉，回标题/重开必须先退出房间。 */
+    if (a === "home") { leave(); return true; }
+    if (a === "newgame" || a === "resume" || a === "again" || a === "export" ||
+        a === "start" || a === "tut" || a === "tutgo" || a === "tutn" || a === "tutans") {
+      say("联机中：先退出房间再操作");
+      return true;
+    }
+    var act = null;
+    if (a === "node") { act = { t: "search", i: id }; }
+    else if (a === "go2") { act = { t: "move", i: id }; }
+    else if (a === "wall") { act = { t: "wall", i: id }; }
+    else if (a === "ask") { act = { t: "ask", i: id }; }
+    else if (a === "accuse") { act = { t: "accuse", i: id }; }
+    else if (a === "stance") { act = { t: "stance", i: id }; }
+    else if (a === "drug") { act = { t: "drug", i: id === "notkill" ? true : false }; }
+    else if (a === "pier" || a === "ships" || a === "trade" || a === "give") {
+      act = { t: "shared", k: a, i: id };
+    }
+    /* 推进与判定：房主必须改权威状态 A 再广播。
+       若返回 false 让 UI 走本地 advance()，改的是投影副本 S，
+       下一个 tick 就会被 broadcast 覆盖回去，表现为"点了没反应"。 */
+    else if (a === "skip" || a === "next" || a === "go") {
+      if (mode === "host") { hostAdvance(); } else { say("等房主推进到下一段"); }
+      return true;
+    }
+    else if (a === "verdict") {
+      if (mode === "host") { hostVerdict(); } else { say("等房主提交判定"); }
+      return true;
+    }
+    else { return false; }
+
+    if (mode === "host") { hostAct(act); } else { clientAct(act); }
+    return true;
+  }
+
+  /* ---------------- 开局 / 判定（房主） ---------------- */
+  function hostStart(opt) {
+    /* 一个人也能开：没有客人时 A 还是 null（A 只在有人 join 时才建）。
+       之前这里直接 return，房主点"进入旅馆"毫无反应。 */
+    if (!A) { A = buildRoom(people(), hostMeta || { name: "房主", role: "lin", diff: "casual", bots: 7 }); }
+    if (!A) { return; }
+    A.phase = "brief";
+    A.round = 0;
+    leftMs = metaOf("brief").sec;
+    broadcast();
+    startClock();
+    var u = H();
+    if (u) { u.setView("brief"); u.setS(view(A, me)); u.render(); }
+  }
+  function hostVerdict() {
+    if (!A) { say("还没开局"); return; }
+    var input = aggregate(A);
+    var res = root.WG.judge(input);
+    A.result = res;
+    A.phase = "ending";
+    A.endedAt = new Date().toISOString();
+    root.WG.logEv(A, "system", "judge", res.ending, res.ok ? "ok" : "fail");
+    stopClock();
+    stopBots();
+    broadcast();
+    var u = H();
+    if (u) { u.setView("ending"); u.setS(view(A, me)); u.render(); }
+  }
+
+  function hostAdvance() {
+    if (!A) { say("还没开局"); return; }
+    nextPhase();
+    broadcast();
+    var u = H();
+    if (u) {
+      var v = metaOf(A.phase) ? metaOf(A.phase).v : "explore";
+      u.setView(v); u.setS(view(A, me)); u.render();
+    }
+  }
+
+  /* ---------------- 大厅 ---------------- */
+  function open() {
+    mode = "solo"; phase = "choose"; invite = ""; answer = ""; errMsg = ""; A = null;
+    hostMeta = null; guestList = []; pendingSeat = null; leftMs = 0; joinName = "";
+    roomCode = ""; manual = false; assigned = {};
+    var u = H();
+    if (u) { u.setView("net"); u.render(); }
+  }
+
+  /* 房间号：6 位数字，重复概率足够低，念给朋友也不费劲 */
+  function genRoom() { return String(100000 + Math.floor(Math.random() * 900000)); }
+
+  function startHost(name, diff, bots) {
+    mode = "host"; manual = false; phase = "waiting"; errMsg = ""; me = "p0";
+    assigned = {}; guestList = [];
+    roomCode = genRoom();
+    root.WGNet.reset();
+    root.WGNet.on("msg", onHostMsg);
+    root.WGNet.on("status", function () { rerender(); });
+    root.WGNet.on("error", function (m) { errMsg = m; rerender(); });
+    hostMeta = { name: name || "房主", diff: diff || "casual", bots: parseInt(bots, 10) || 0 };
+    assigned.p0 = randFreeRole({});
+    root.WGNet.hostOpen(roomCode);
+    var u = H();
+    if (u) { u.setView("net"); u.render(); }
+  }
+
+  /* 换一个房间号：老连接是 P2P 直连，不受影响；只是新的敲门会落到新号上 */
+  function newCode() {
+    if (mode !== "host" || manual) { return; }
+    roomCode = genRoom();
+    root.WGNet.hostOpen(roomCode);
+    rerender();
+  }
+
+  var hostMeta = null;
+  var guestList = [];
+
+  function newInvite() {
+    invite = "";
+    root.WGNet.hostCreate(hostMeta.name, function (code) {
+      invite = code;
+      pendingSeat = root.WGNet.links()[root.WGNet.links().length - 1];
+      rerender();
+    });
+  }
+
+  function submitAnswer(code) {
+    if (!code) { errMsg = "先把玩家发回来的回应码粘进来"; rerender(); return; }
+    var ok = root.WGNet.hostAccept(code);
+    if (!ok) { errMsg = "回应码无效"; rerender(); return; }
+    errMsg = "";
+    invite = "";
+    rerender();
+  }
+
+  function onHostMsg(m) {
+    if (m.t === "join") {
+      var link = m._from;
+      /* 一个角色只能一个人拿 */
+      var taken = {}, i;
+      for (i = 0; i < guestList.length; i++) { taken[guestList[i].role] = 1; }
+      if (A && A.seats) {
+        for (i = 0; i < A.seats.length; i++) { if (!A.seats[i].bot) { taken[A.seats[i].role] = 1; } }
+      } else if (assigned.p0) { taken[assigned.p0] = 1; }
+      /* 身份不由玩家挑：进门时由房主随机发一个还空着的 */
+      var want = randFreeRole(taken);
+      if (!want) {
+        root.WGNet.sendOne(link, { t: "reject", why: "房间满了" });
+        return;
+      }
+      if (guestList.length >= 7) {
+        root.WGNet.sendOne(link, { t: "reject", why: "最多 8 人" });
+        return;
+      }
+      var sid = "p" + (guestList.length + 1);
+      link.sid = sid;
+      guestList.push({ sid: sid, name: String(m.name || "玩家").slice(0, 10), role: want });
+      root.WGNet.sendOne(link, { t: "welcome", sid: sid, role: want, names: guestList.length });
+      if (!A) { A = buildRoom(people(), hostMeta); }
+      else { A = rebuild(); }
+      phase = "ready";
+      rerender();
+      return;
+    }
+    if (m.t === "act" && A) {
+      var r = apply(A, m._from.sid, m.a);
+      if (!r.ok && r.toast) { root.WGNet.sendOne(m._from, { t: "toast", m: r.toast }); }
+      if (r.got && r.got.length) {
+        root.WGNet.sendOne(m._from, { t: "toast", m: "得到 " + r.got.join("、") });
+      }
+      if (r.node) {
+        root.WGNet.sendOne(m._from, {
+          t: "node", id: r.node.i, n: r.node.n, a: r.node.a,
+          note: r.node.note || "", t2: r.node.t || "", got: r.got || []
+        });
+      }
+      broadcast();
+      rerender();
+    }
+  }
+
+  function people() {
+    if (!hostMeta) { hostMeta = { name: "房主", diff: "casual", bots: 7 }; }
+    var out = [{ sid: "p0", name: hostMeta.name, role: assigned.p0 || "" }], i;
+    for (i = 0; i < guestList.length; i++) {
+      out.push({ sid: guestList[i].sid, name: guestList[i].name, role: guestList[i].role || "" });
+    }
+    return out;
+  }
+  function rebuild() {
+    var oldSeats = A.seats, i, j, st = buildRoom(people(), hostMeta);
+    /* 保留已发生的现场：换座位表时只重排席位，不重置进度 */
+    st.phase = A.phase; st.round = A.round; st.pos = A.pos;
+    st.known = A.known; st.flags = A.flags; st.log = A.log;
+    st.seatBud = A.seatBud; st.seatHeld = A.seatHeld; st.seatWall = A.seatWall;
+    st.seatIq = A.seatIq; st.seatAccused = A.seatAccused; st.seatStance = A.seatStance;
+    st.seatDrug = A.seatDrug; st.wallLog = A.wallLog;
+    st.seatGiven = A.seatGiven || {};
+    st.traded = A.traded; st.pierBlocked = A.pierBlocked; st.submitted = A.submitted;
+    for (i = 0; i < st.seats.length; i++) {
+      if (st.seats[i].bot) { continue; }
+      st.seatBud[st.seats[i].id] = st.seatBud[st.seats[i].id] || { ap: AP, done: {} };
+      st.seatHeld[st.seats[i].id] = st.seatHeld[st.seats[i].id] || {};
+      st.seatWall[st.seats[i].id] = st.seatWall[st.seats[i].id] || {};
+      st.seatIq[st.seats[i].id] = st.seatIq[st.seats[i].id] || {};
+      if (st.seatAccused[st.seats[i].id] === undefined) { st.seatAccused[st.seats[i].id] = ""; }
+      if (st.seatStance[st.seats[i].id] === undefined) { st.seatStance[st.seats[i].id] = ""; }
+      if (st.seatDrug[st.seats[i].id] === undefined) { st.seatDrug[st.seats[i].id] = false; }
+      grantCarry(st, st.seats[i].id, st.seats[i].role);
+    }
+    return st;
+  }
+
+  /* 玩家侧的连接钩子：进房间和手工握手都用这一套 */
+  function netHooks() {
+    root.WGNet.reset();
+    root.WGNet.on("msg", onGuestMsg);
+    root.WGNet.on("open", function () {
+      root.WGNet.send({ t: "join", name: joinName || "玩家" });
+    });
+    root.WGNet.on("status", function () { rerender(); });
+    root.WGNet.on("error", function (m) { errMsg = m; rerender(); });
+  }
+
+  function startGuest() {
+    mode = "client"; manual = false; phase = "input"; errMsg = ""; answer = ""; roomCode = "";
+    netHooks();
+    var u = H();
+    if (u) { u.setView("net"); u.render(); }
+  }
+
+  function joinRoom(code, name) {
+    code = String(code || "").replace(/\D/g, "");
+    if (code.length !== 6) { errMsg = "房间号是 6 位数字"; rerender(); return; }
+    errMsg = ""; roomCode = code;
+    joinName = String(name || joinName || "玩家").slice(0, 10);
+    phase = "finding";
+    netHooks();
+    rerender();
+    root.WGNet.guestFind(code, joinName, function (err) {
+      if (err) { errMsg = err; phase = "input"; rerender(); return; }
+    });
+  }
+
+  /* ---- 断网备用：手工握手码（老路子，不依赖任何中转） ---- */
+  function manualOpen() {
+    mode = "solo"; manual = false; phase = "manual"; errMsg = "";
+    var u = H();
+    if (u) { u.setView("net"); u.render(); }
+  }
+
+  function manualHost(name, diff, bots) {
+    mode = "host"; manual = true; phase = "waiting"; errMsg = ""; me = "p0";
+    roomCode = ""; assigned = {}; guestList = [];
+    root.WGNet.reset();
+    root.WGNet.on("msg", onHostMsg);
+    root.WGNet.on("status", function () { rerender(); });
+    root.WGNet.on("error", function (m) { errMsg = m; rerender(); });
+    hostMeta = { name: name || "房主", diff: diff || "casual", bots: parseInt(bots, 10) || 0 };
+    assigned.p0 = randFreeRole({});
+    newInvite();
+    var u = H();
+    if (u) { u.setView("net"); u.render(); }
+  }
+
+  function manualJoin() {
+    mode = "client"; manual = true; phase = "paste"; errMsg = ""; answer = ""; roomCode = "";
+    netHooks();
+    var u = H();
+    if (u) { u.setView("net"); u.render(); }
+  }
+    function submitInvite(code) {
+    if (!code) { errMsg = "先粘贴房主给的邀请码"; rerender(); return; }
+    errMsg = "";
+    root.WGNet.guestJoin(code, joinName || "玩家", function (resp, err) {
+      if (err) { errMsg = err; rerender(); return; }
+      answer = resp;
+      phase = "answering";
+      rerender();
+    });
+  }
+
+  function onGuestMsg(m) {
+    if (m.t === "welcome") {
+      me = m.sid;
+      phase = "joined";
+      rerender();
+      return;
+    }
+    if (m.t === "reject") { errMsg = m.why || "被拒绝"; phase = manual ? "paste" : "input"; rerender(); return; }
+    if (m.t === "state") { phase = "playing"; onState(m); return; }
+    if (m.t === "tick") {
+      var u = H();
+      if (u) { u.setClock(m.left); }
+      return;
+    }
+    if (m.t === "toast") { say(m.m); return; }
+    if (m.t === "node") {
+      var uu = H();
+      if (uu && uu.showNode) { uu.showNode({ i: m.id, n: m.n, a: m.a, note: m.note, t: m.t2 }, m.got || []); }
+      return;
+    }
+  }
+
+  function leave() {
+    stopBots(); stopClock();
+    root.WGNet.reset();
+    mode = "solo"; phase = "idle"; A = null; guestList = []; me = "p0"; invite = ""; answer = "";
+    roomCode = ""; manual = false; assigned = {};
+    var u = H();
+    if (u) { u.setView("title"); u.setS(null); u.render(); }
+  }
+
+  /* ---------------- 大厅界面 ---------------- */
+  function box(title, inner) {
+    return '<div class="card"><div class="hd"><h1>' + esc(title) + "</h1></div>" + inner + "</div>";
+  }
+  function codeArea(id, val, rows) {
+    return '<textarea id="' + id + '" rows="' + (rows || 4) + '" class="netcode" readonly ' +
+      'onclick="this.select()">' + esc(val) + "</textarea>";
+  }
+
+  function viewLobby() {
+    var h = "";
+    if (mode === "solo" && phase === "choose") {
+      h += box("局域网联机", '<p class="sub">房主开房后会拿到一个 6 位房间号。' +
+        "把房间号发给朋友，他们在同一个链接里输入这个号就能进来，不用再传码。" +
+        "进来的人身份由系统随机分配。</p>" +
+        '<p class="hint">找房间要借一个公开中转（ntfy.sh）转发几段握手信息；连上之后对局数据' +
+        "在你们两台设备之间直连，不经过中转。两台设备要连同一个 WiFi / 热点。单机模式完全不联网。</p>" +
+        '<div class="fl">你的名字（其他玩家看到这个）</div>' +
+        '<input id="hostname" class="sel" value="房主" maxlength="10">' +
+        '<div class="row" style="margin-top:10px">' +
+        '<button class="btn pri" data-a="nethostgo">开房间</button>' +
+        '<button class="btn" data-a="netjoin">输入房间号加入</button></div>' +
+        '<div class="row"><button class="btn gh" data-a="netmanual">断网备用：手工握手码</button>' +
+        '<button class="btn gh" data-a="home">返回标题</button></div>');
+      if (errMsg) { h += box("出错了", '<p class="sub bad">' + esc(errMsg) + "</p>"); }
+      return h;
+    }
+
+    if (mode === "solo" && phase === "manual") {
+      h += box("断网备用 · 手工握手码", '<p class="sub">完全没有网络时，两台设备靠人肉传两次码也能连上。' +
+        "代价是要各复制一次长码。</p>" +
+        '<div class="row"><button class="btn pri" data-a="netmhost">手工开房（房主）</button>' +
+        '<button class="btn" data-a="netmjoin">手工加入（玩家）</button></div>' +
+        '<div class="row"><button class="btn gh" data-a="net">回到房间号模式</button></div>');
+      return h;
+    }
+
+    if (mode === "host") {
+      if (!manual && roomCode) {
+        h += box("房间号", '<p class="sub">把这个号发给朋友。他们打开同一个链接，点「输入房间号加入」，填这个号就行。</p>' +
+          '<div class="netcode" style="font-size:30px;letter-spacing:8px;text-align:center;padding:16px 0">' +
+          esc(roomCode) + "</div>" +
+          '<div class="row"><button class="btn gh" data-a="netcopy2">复制房间号</button>' +
+          '<button class="btn gh" data-a="netnewcode">换一个房间号</button></div>' +
+          '<p class="hint">房间号只对这一次房间有效；人进来时身份随机分配，谁也不知道自己是谁。</p>');
+      }
+      if (manual && phase === "waiting" && invite) {
+        h += box("第 " + (guestList.length + 1) + " 位玩家的邀请码",
+          '<p class="sub">把下面这段发给对方（微信、AirDrop 都行）。' +
+          "对方粘进他的页面，会得到一段回应码，再发回来。</p>" + codeArea("invcode", invite, 4) +
+          '<div class="row"><button class="btn gh" data-a="netcopy" data-i="invcode">全选</button>' +
+          '<button class="btn gh" data-a="netnew">重新生成</button></div>');
+        h += box("粘回回应码",
+          '<p class="sub">对方把回应码发回来后，粘到下面并确认。一次接一个人。</p>' +
+          '<textarea id="anscode" rows="4" class="netcode" placeholder="粘贴回应码…"></textarea>' +
+          '<div class="row"><button class="btn pri" data-a="netanswer">确认连接</button></div>');
+      }
+      h += box("房间 · " + (guestList.length + 1) + " 人", '<p class="sub">已进来 ' + guestList.length +
+        " 位玩家（上限 7）。全部连上后点下面的按钮开局；不点也能开，空位由 AI 补。</p>" +
+        '<div class="row">' + seatChips() + "</div>");
+      if (phase === "waiting" || phase === "ready" || phase === "playing") {
+        h += box("开局", '<p class="sub">当前 ' + (guestList.length + 1) + " 人真人，" +
+          "其余由 AI 补到 8 人。难度与 AI 档位在标题页设置里已经定好。</p>" +
+          '<div class="row"><button class="btn pri" data-a="netstart">进入旅馆</button>' +
+          (manual ? '<button class="btn gh" data-a="netnew">再加一个人</button>' : "") + "</div>");
+      }
+      h += box("", '<div class="row"><button class="btn gh" data-a="netleave">解散房间</button></div>');
+      if (errMsg) { h += box("提示", '<p class="sub bad">' + esc(errMsg) + "</p>"); }
+      return h;
+    }
+
+    if (mode === "client") {
+      if (!manual && phase === "input") {
+        h += box("加入房间", '<p class="sub">输入房主给你的 6 位房间号。</p>' +
+          '<input id="roomcode" class="sel" inputmode="numeric" maxlength="6" placeholder="6 位数字">' +
+          '<div class="fl">你的名字</div>' +
+          '<input id="joinname" class="sel" value="' + esc(joinName || "玩家") + '" maxlength="10">' +
+          '<div class="row"><button class="btn pri" data-a="netgo">进入房间</button>' +
+          '<button class="btn gh" data-a="netleave">取消</button></div>' +
+          '<p class="hint">身份进房后由系统随机发，不能自己挑。</p>');
+      }
+      if (!manual && phase === "finding") {
+        h += box("正在进房间 " + esc(roomCode), '<p class="sub">正在和房主握手，通常几秒内完成，别关页面。</p>' +
+          '<div class="row"><button class="btn gh" data-a="netleave">取消</button></div>');
+      }
+      if (manual && phase === "paste") {
+        h += box("加入房间（手工握手）", '<p class="sub">把房主发来的邀请码粘到下面。</p>' +
+          '<textarea id="joincode" rows="4" class="netcode" placeholder="粘贴邀请码…"></textarea>' +
+          '<div class="row"><button class="btn pri" data-a="netgo2">生成回应码</button>' +
+          '<button class="btn gh" data-a="netleave">取消</button></div>');
+        h += box("你的名字", '<p class="sub">房主看到的就是这个名字。</p>' +
+          '<input id="joinname" class="sel" value="' + esc(joinName || "玩家") + '" maxlength="10">');
+      }
+      if (manual && phase === "answering") {
+        h += box("把回应码发回给房主",
+          '<p class="sub">复制下面这段，发回给房主，等他粘进去。连接成功后这里会自动进去。</p>' +
+          codeArea("ansout", answer, 5) +
+          '<div class="row"><button class="btn gh" data-a="netcopy" data-i="ansout">全选</button></div>');
+      }
+      if (phase === "joined") {
+        h += box("已连上", '<p class="sub">你是 ' + esc(me) + " 号位。等房主开局。</p>" +
+          '<div class="row"><button class="btn gh" data-a="netleave">退出</button></div>');
+        return h;
+      }
+      if (errMsg) { h += box("提示", '<p class="sub bad">' + esc(errMsg) + "</p>"); }
+      return h;
+    }
+    return h || box("局域网联机", '<p class="sub">…</p>');
+  }
+
+  function seatChips() {
+    var h = "", i;
+    if (!hostMeta) { return h; }
+    h += '<span class="seat me">' + esc(hostMeta.name) + " · 房主</span>";
+    for (i = 0; i < guestList.length; i++) {
+      h += '<span class="seat">' + esc(guestList[i].name) + "</span>";
+    }
+    return h;
+  }
+  function roleOptions(sel) {
+    var R = root.WG.ROLES || [], h = "", i;
+    for (i = 0; i < R.length; i++) {
+      h += '<option value="' + R[i].id + '"' + (R[i].id === sel ? " selected" : "") + ">" +
+        esc(R[i].name + " · " + R[i].job) + "</option>";
+    }
+    return h;
+  }
+
+  root.WGNetGame = {
+    mode: function () { return mode; },
+    me: function () { return me; },
+    isNet: function () { return mode !== "solo"; },
+    open: open, leave: leave, viewLobby: viewLobby,
+    startHost: startHost, startGuest: startGuest,
+    submitAnswer: submitAnswer, submitInvite: submitInvite,
+    newInvite: function () { newInvite(); },
+    newCode: newCode, joinRoom: joinRoom,
+    manualOpen: manualOpen, manualHost: manualHost, manualJoin: manualJoin,
+    setJoinName: function (v) { joinName = v; },
+    getJoin: function () { return { name: joinName }; },
+    intercept: intercept,
+    hostStart: hostStart, hostVerdict: hostVerdict,
+    hostAdvance: hostAdvance, showNode: nodeSheet,
+    apply: apply, aggregate: aggregate, buildRoom: buildRoom, view: view,
+    state: function () { return A; },
+    guests: function () { return guestList; },
+    room: function () { return roomCode; },
+    genRoom: genRoom, randFreeRole: randFreeRole,
+    isManual: function () { return manual; },
+    left: function () { return leftMs; }
+  };
+})(window);
+</script>
+</body>
+</html>
