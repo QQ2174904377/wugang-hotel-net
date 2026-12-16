@@ -1,0 +1,220 @@
+{
+ "id": "verify",
+ "title": "静态自检 verify",
+ "cmd": "node tools/verify.mjs --json",
+ "startedAt": 1797409129345,
+ "endedAt": 1797409129504,
+ "exitCode": 0,
+ "pass": 41,
+ "fail": 0,
+ "digest": "1f4937477f6c131b7f451682d323f5ec8fad9a78ad8e4814c74edf2b93d310a3",
+ "rows": [
+  {
+   "name": "必需文件存在：index.html",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "必需文件存在：selftest.html",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "必需文件存在：404.html",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "必需文件存在：version.json",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "必需文件存在：README.md",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "必需文件存在：DECISIONS.md",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "必需文件存在：UNIMPLEMENTED.md",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "index.html meta version === VERSION 常量",
+   "ok": true,
+   "extra": "got=3.5.0 want=3.5.0"
+  },
+  {
+   "name": "selftest.html meta version === VERSION 常量",
+   "ok": true,
+   "extra": "got=3.5.0 want=3.5.0"
+  },
+  {
+   "name": "version.json.version === VERSION 常量",
+   "ok": true,
+   "extra": "got=3.5.0 want=3.5.0"
+  },
+  {
+   "name": "version.json.entry 指向 index.html",
+   "ok": true,
+   "extra": "got=index.html want=index.html"
+  },
+  {
+   "name": "20 个区域（策划书 4.4 二十区）",
+   "ok": true,
+   "extra": "got=20 want=20"
+  },
+  {
+   "name": "120 个可交互节点（策划书 5.3 / 节点总表）",
+   "ok": true,
+   "extra": "got=120 want=120"
+  },
+  {
+   "name": "24 条关键线索（策划书 7.1）",
+   "ok": true,
+   "extra": "got=24 want=24"
+  },
+  {
+   "name": "8 名角色",
+   "ok": true,
+   "extra": "got=8 want=8"
+  },
+  {
+   "name": "5 个结局（策划书 8.3）",
+   "ok": true,
+   "extra": "got=5 want=5"
+  },
+  {
+   "name": "4 档难度判定表",
+   "ok": true,
+   "extra": "got=4 want=4"
+  },
+  {
+   "name": "每人每轮 5 点行动点（V3.0 口径）",
+   "ok": true,
+   "extra": "got=5 want=5"
+  },
+  {
+   "name": "无 <script src>",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "无 <link rel=\"stylesheet\">",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "无 @import",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "无 <iframe>",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "index.html 外链只有一个，且是公网信令 ntfy.sh",
+   "ok": true,
+   "extra": "https://ntfy.sh/"
+  },
+  {
+   "name": "index.html 中 fetch( 出现次数",
+   "ok": true,
+   "extra": "got=0 want=0"
+  },
+  {
+   "name": "信令常量 SIG 保留（公网连接功能）",
+   "ok": true,
+   "extra": "got=1 want=1"
+  },
+  {
+   "name": "XMLHttpRequest 只用于信令（≤2 处）",
+   "ok": true,
+   "extra": "xhr=1"
+  },
+  {
+   "name": "EventSource 只用于信令（=1 处）",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "保留断网手工握手码兜底",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "iceServers 为空：直连不走 STUN/TURN",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "sticky 根因修复：overflow-x:clip 在",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "sticky 根因修复：overflow-x:hidden 不在",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "点数口径：无「注定有约 10%」旧文案",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "点数口径：写明 125 点总需求",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "AI 上墙额度 WALL_CAP = 2",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "弃权独立判定 noAccuse 在",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "设置页无硬编码 value=\"8\" selected",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "游戏脚本为纯 ES5（无 let/const/=>）",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "selftest.html 断言调用数 = 174（v3.5.0 基线）",
+   "ok": true,
+   "extra": "line(=174"
+  },
+  {
+   "name": "selftest.html 含 v3.5.0 回归节",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "selftest.html 自跑出货脚本（内联 index.html 脚本块）",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "index.html sha256 与 version.json.artifact_sha256 一致",
+   "ok": true,
+   "extra": "got=aae056ba9a8d993d852fd8973fc47f82c131086d8536cd42a15b51da6414faa4 want=aae056ba9a8d993d852fd8973fc47f82c131086d8536cd42a15b51da6414faa4"
+  }
+ ],
+ "knownGaps": 0,
+ "error": null
+}
