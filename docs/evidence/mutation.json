@@ -1,0 +1,45 @@
+{
+ "id": "mutation",
+ "title": "变异测试 mutation",
+ "cmd": "node tools/mutation.mjs --json",
+ "startedAt": 1797409129355,
+ "endedAt": 1797409129922,
+ "exitCode": 0,
+ "pass": 6,
+ "fail": 0,
+ "digest": "9feb05a02278bdf70252a6ae9e7354c0aa767a1f49228290e70cb22745013d64",
+ "rows": [
+  {
+   "name": "[css-sticky] 把 overflow-x:clip 改回 hidden（v3.4.0 的吸顶根因）",
+   "ok": true,
+   "extra": "被目标断言抓到：sticky 根因修复：overflow-x:clip 在"
+  },
+  {
+   "name": "[version-drift] meta version 掉回 3.4.0",
+   "ok": true,
+   "extra": "被目标断言抓到：index.html meta version === VERSION 常量"
+  },
+  {
+   "name": "[ap-drift] AP_PER_ROUND 从 5 漂到 12（V4.1 的数字，2D 版不该出现）",
+   "ok": true,
+   "extra": "被目标断言抓到：每人每轮 5 点行动点（V3.0 口径）"
+  },
+  {
+   "name": "[wallcap-regress] AI 上墙额度回退到 7 条（v3.4.0 前的毛病）",
+   "ok": true,
+   "extra": "被目标断言抓到：AI 上墙额度 WALL_CAP = 2"
+  },
+  {
+   "name": "[kill-signal] 把公网信令 SIG 清空（联机找房直接瘫痪）",
+   "ok": true,
+   "extra": "被目标断言抓到：信令常量 SIG 保留（公网连接功能）"
+  },
+  {
+   "name": "[hollow-selftest] 把自检页的一条断言换成空调用（掏空自检）",
+   "ok": true,
+   "extra": "被目标断言抓到：selftest.html 断言调用数 = 174（v3.5.0 基线）"
+  }
+ ],
+ "knownGaps": 0,
+ "error": null
+}
