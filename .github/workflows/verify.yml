@@ -1,0 +1,38 @@
+name: verify
+
+# 每次 push 并行跑四个子程序（静态自检 / 策划书对账 / 公网信令 / 变异测试），
+# 跑完由 progress.mjs 复核「有没有磨洋工」（证据缺失、空跑、红着、证据过期、原地打转）。
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: 并行自检（verify / spec-audit / signal / mutation）
+        run: node tools/run-all.mjs
+
+      - name: 反磨洋工复核（progress 六条判据）
+        run: node tools/progress.mjs
+
+      - name: 上传证据
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidence
+          path: |
+            docs/evidence/
+            docs/REPORT.md
