@@ -1,0 +1,199 @@
+{
+ "id": "spec-audit",
+ "title": "策划书对账 spec-audit",
+ "cmd": "node tools/spec-audit.mjs --json",
+ "startedAt": 1797409129349,
+ "endedAt": 1797409129461,
+ "exitCode": 0,
+ "pass": 13,
+ "fail": 0,
+ "digest": "7839f656328403fe84638a59ecaf9cdaaace65c4388065d6fdf34d01947ba5a9",
+ "rows": [
+  {
+   "spec": "V3.0 1.2",
+   "item": "人数 6 / 7 / 8 + AI 补位",
+   "shipped": "设置页三档人数，其余席位 AI 补位",
+   "ok": true,
+   "known": false,
+   "unregistered": false
+  },
+  {
+   "spec": "V3.0 1.2",
+   "item": "20 个区域",
+   "shipped": "20 个",
+   "ok": true,
+   "known": false,
+   "unregistered": false
+  },
+  {
+   "spec": "V3.0 1.2",
+   "item": "120 个可交互对象",
+   "shipped": "120 个",
+   "ok": true,
+   "known": false,
+   "unregistered": false
+  },
+  {
+   "spec": "V3.0 7.1",
+   "item": "24 条关键线索",
+   "shipped": "24 条",
+   "ok": true,
+   "known": false,
+   "unregistered": false
+  },
+  {
+   "spec": "V3.0 8.3",
+   "item": "5 个结局",
+   "shipped": "5 个",
+   "ok": true,
+   "known": false,
+   "unregistered": false
+  },
+  {
+   "spec": "V3.0 8.2",
+   "item": "4 档难度判定",
+   "shipped": "4 档",
+   "ok": true,
+   "known": false,
+   "unregistered": false
+  },
+  {
+   "spec": "V3.0 5.2",
+   "item": "每人每轮 5 AP",
+   "shipped": "5 AP",
+   "ok": true,
+   "known": false,
+   "unregistered": false
+  },
+  {
+   "spec": "V3.0 5.1",
+   "item": "4 轮探索 + 4 场会议 + 走廊时间",
+   "shipped": true,
+   "ok": true,
+   "known": false,
+   "unregistered": false
+  },
+  {
+   "spec": "V3.0 5.10",
+   "item": "位置信息差 / 行踪记录 / 目击提示",
+   "shipped": "同区域推送与足迹记录",
+   "ok": true,
+   "known": false,
+   "unregistered": false
+  },
+  {
+   "spec": "V3.0 5.6",
+   "item": "暗点系统（凶手主动操作）",
+   "shipped": "未实现：index.html 无「暗点」字样，UNIMPLEMENTED.md 也未登记",
+   "ok": false,
+   "known": true,
+   "unregistered": false
+  },
+  {
+   "spec": "V3.0 5.3",
+   "item": "三种证据状态（持有 / 上墙 / 推知）",
+   "shipped": "团队已知 = 持有 + 上墙 + 推送",
+   "ok": true,
+   "known": false,
+   "unregistered": false
+  },
+  {
+   "spec": "V3.0 11.1",
+   "item": "纯前端单文件（内联 CSS/JS，ES5）",
+   "shipped": "单个 index.html，无构建依赖",
+   "ok": true,
+   "known": false,
+   "unregistered": false
+  },
+  {
+   "spec": "V3.0 13.6",
+   "item": "局域网直连 / 联机",
+   "shipped": "WebRTC DataChannel + 6 位房间号",
+   "ok": true,
+   "known": false,
+   "unregistered": false
+  },
+  {
+   "spec": "V3.0 13.6",
+   "item": "零服务器部署（公网信令仅握手）",
+   "shipped": "ntfy.sh 转发 SDP，对局数据 P2P",
+   "ok": true,
+   "known": false,
+   "unregistered": false
+  },
+  {
+   "spec": "V4.1 1.2",
+   "item": "480 个可交互实体",
+   "shipped": "120 个（八分之一）",
+   "ok": false,
+   "known": true,
+   "unregistered": false
+  },
+  {
+   "spec": "V4.1 1.3 / 5.2",
+   "item": "每轮 12 AP、八人共 384 点",
+   "shipped": "5 AP × 8 人 × 4 轮 = 160 点",
+   "ok": false,
+   "known": true,
+   "unregistered": false
+  },
+  {
+   "spec": "V4.1 2.4",
+   "item": "四套变体真相（锚 / 药 / 钥匙 / 潮）",
+   "shipped": "单一真相",
+   "ok": false,
+   "known": true,
+   "unregistered": false
+  },
+  {
+   "spec": "V4.1 2.6",
+   "item": "关键物证载体轮换",
+   "shipped": "固定载体",
+   "ok": false,
+   "known": true,
+   "unregistered": false
+  },
+  {
+   "spec": "V4.1 3.12",
+   "item": "8 个三维化身（29k–34k 面 / 428 条动画）",
+   "shipped": "无 3D 资产",
+   "ok": false,
+   "known": true,
+   "unregistered": false
+  },
+  {
+   "spec": "V4.1 4.2",
+   "item": "16.8m 层高 / 1,600㎡ 可行走 / 20 区坐标表",
+   "shipped": "二维区域卡（沿用同一套 20 区编号）",
+   "ok": false,
+   "known": true,
+   "unregistered": false
+  },
+  {
+   "spec": "V4.1 4.7 / 6",
+   "item": "10 米 3D 空间语音 / 会议麦序 / 八种互动",
+   "shipped": "文字会议 + 90 秒走廊私聊",
+   "ok": false,
+   "known": true,
+   "unregistered": false
+  },
+  {
+   "spec": "V4.1 3.13",
+   "item": "压力破绽系统（Tell System）",
+   "shipped": "无（2D 界面不可落地）",
+   "ok": false,
+   "known": true,
+   "unregistered": false
+  },
+  {
+   "spec": "V4.1 13",
+   "item": "专用服务器权威同步 / 128 位种子",
+   "shipped": "房主权威星型 P2P，种子本地生成",
+   "ok": false,
+   "known": true,
+   "unregistered": false
+  }
+ ],
+ "knownGaps": 10,
+ "error": null
+}
